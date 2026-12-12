@@ -134,9 +134,10 @@
       member.energy = clamp(member.energy + args.dEnergy, 0, 100);
       member.affinity = clamp(member.affinity + args.dAffinity, 0, 9999);
       member.exp += args.dExp;
-      member.interactions += 1;
+      // 上一步退回（revert）：只還原數值，不記互動次數、不寫對話紀錄
+      if (!args.revert) member.interactions += 1;
       save.ap -= args.apCost;
-      save.log.unshift({
+      if (!args.revert) save.log.unshift({
         id: save.nextLogId++,
         memberId: args.memberId,
         kind: args.kind,
