@@ -6545,6 +6545,15 @@ else init();
     font-family:"Songti TC","PMingLiU","MingLiU",serif;color:#f0eaf8}
   .mb-pending{margin-top:.9rem;border:1px dashed #4a3d68;border-radius:1.15rem;padding:1.1rem;
     text-align:center;color:#c9c2da;line-height:1.7;font-size:.92rem;font-weight:800}
+  .mb-gift{margin-top:.9rem;border:1px solid rgba(245,192,78,.55);border-radius:1.15rem;
+    background:linear-gradient(165deg,rgba(245,192,78,.14),#1d1733 70%);padding:1rem 1.05rem;text-align:center}
+  .mb-gift small{display:block;color:#a49db5;font-size:.78rem;font-weight:900;letter-spacing:.06em}
+  .mb-gift-amount{display:block;margin:.25rem 0 .8rem;color:#ffd98a;font-size:1.7rem;font-weight:1000}
+  .mb-claim{width:100%;border:0;border-radius:1rem;padding:.95rem;font:inherit;font-size:1rem;
+    font-weight:1000;cursor:pointer;color:#241a05;background:linear-gradient(160deg,#f5c04e,#ff9a3d)}
+  .mb-claim:active{filter:brightness(1.08)}
+  .mb-claim[disabled]{opacity:.55;cursor:wait}
+  .mb-claimed{margin:0;color:#c9c2da;font-size:.92rem;font-weight:900;line-height:1.6}
   .mb-delete{margin-top:1.2rem;border:0;background:none;color:#a49db5;font:inherit;font-size:.85rem;
     font-weight:800;cursor:pointer;padding:.4rem 0;text-decoration:underline;text-underline-offset:3px}
   .mb-delete.confirm{color:#ff9a9e}
@@ -6606,7 +6615,7 @@ function playerKey(){
 var store=null,storeKeyUsed="";
 function loadStore(){
   var key="astra-mailbox-v1:"+playerKey();
-  if(store&&storeKeyUsed===key)return store;
+  if(store&&storeKeyUsed===key){ensureGiftLetters();return store;}
   storeKeyUsed=key;store=null;
   try{store=JSON.parse(window.localStorage.getItem(key)||"null");}catch(e){}
   if(!store||!Array.isArray(store.letters)){
@@ -6616,6 +6625,7 @@ function loadStore(){
     }],nextId:2};
     saveStore();
   }
+  ensureGiftLetters();
   return store;
 }
 function saveStore(){
@@ -6627,12 +6637,90 @@ function replyArrived(letter){
 function unreadCount(){
   var s=loadStore(),n=0;
   s.letters.forEach(function(l){
-    if(l.dir==="in"&&!l.read)n++;
+    if(l.dir==="in"&&(!l.read||(l.gift&&!l.claimed)))n++;
     else if(l.dir==="out"&&replyArrived(l)&&!l.reply.read)n++;
   });
   return n;
 }
 window.__astraMailboxUnread=unreadCount;
+
+/* ---------- 登錄禮包／綁定禮包 ----------
+   登入帳號後，郵箱會收到登錄禮包（第一份，星墨 1,000）；
+   帳號綁了信箱，再收到綁定禮包（星墨 3,000）。都在郵箱裡點領取，
+   用存檔原本的 grantStarInk 入帳（claimId 防重複、收支紀錄查得到），
+   不改存檔格式。登入狀態跟私人空間同一套讀法：雲端帳號層的
+   astra-cloud-session-v1，或 supabase-js 的 sb-*-auth-token。 */
+var GIFTS=[
+  {id:"login",title:"登錄禮包",ink:1000,needEmail:false,
+   body:"歡迎回來。\n\n這是登錄禮包的第一份：星墨 1,000。點下面的「領取」就會進到你的星墨裡，收支紀錄查得到。\n\n——星蝕方舟娛樂"},
+  {id:"email-bind",title:"綁定禮包",ink:3000,needEmail:true,
+   body:"信箱帳號綁定好了，謝謝你。\n\n這是綁定禮包：星墨 3,000。點下面的「領取」就會進到你的星墨裡，收支紀錄查得到。之後換裝置登入同一個帳號，進度也能跟著你。\n\n——星蝕方舟娛樂"}
+];
+function giftOf(id){
+  for(var i=0;i<GIFTS.length;i++)if(GIFTS[i].id===id)return GIFTS[i];
+  return null;
+}
+function sessionFrom(raw){
+  var sess=raw&&(raw.currentSession||raw.session||(raw.data&&raw.data.session)||raw);
+  if(!sess)return null;
+  var token=sess.access_token||sess.accessToken||"";
+  if(!token)return null;
+  var user=sess.user||raw.user||{};
+  var email=String(user.email||"").trim();
+  if(!email){
+    /* session 只存 token 時，從 JWT 內容讀信箱（綁定後才會有） */
+    try{
+      var part=String(token).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+      while(part.length%4)part+="=";
+      var payload=JSON.parse(decodeURIComponent(escape(window.atob(part))));
+      email=String(payload.email||"").trim();
+      if(payload.is_anonymous)email="";
+    }catch(e){}
+  }
+  if(user.is_anonymous)email="";
+  return {token:token,email:email};
+}
+function accountSession(){
+  try{
+    var cloud=JSON.parse(window.localStorage.getItem("astra-cloud-session-v1")||"null");
+    var found=sessionFrom(cloud);
+    if(found)return found;
+  }catch(e){}
+  try{
+    for(var i=0;i<window.localStorage.length;i++){
+      var k=window.localStorage.key(i);
+      if(!/^sb-.*-auth-token$/.test(k||""))continue;
+      var v=JSON.parse(window.localStorage.getItem(k)||"null");
+      var sess=sessionFrom(v);
+      if(sess)return sess;
+    }
+  }catch(e){}
+  var raw=window.__ASTRA_SUPABASE_SESSION__||null;
+  return raw?sessionFrom(raw):null;
+}
+function ensureGiftLetters(){
+  if(!store||!Array.isArray(store.letters))return false;
+  var sess=accountSession();
+  if(!sess)return false;
+  if(!store.giftsClaimed)store.giftsClaimed={};
+  var changed=false;
+  GIFTS.forEach(function(g){
+    if(g.needEmail&&!sess.email)return;
+    if(store.giftsClaimed[g.id])return;
+    var exists=store.letters.some(function(l){return l.gift===g.id;});
+    if(exists)return;
+    store.letters.push({id:store.nextId++,dir:"in",from:"company",gift:g.id,
+      title:g.title,ink:0,giftInk:g.ink,claimed:false,read:false,
+      sentAt:Date.now(),body:g.body});
+    changed=true;
+  });
+  if(changed)saveStore();
+  return changed;
+}
+window.__astraMailboxEnsureGifts=function(){
+  loadStore();
+  if(root&&root.classList.contains("open"))render();
+};
 
 /* ---------- 他們怎麼叫你（跟聊天同一套規則） ---------- */
 function famOf(id){
@@ -6868,6 +6956,7 @@ function build(){
     else if(act==="ink")selectInk(Number(el.getAttribute("data-ink")));
     else if(act==="send")sendLetter(el);
     else if(act==="delete")deleteLetter(el);
+    else if(act==="claim-gift")claimGift(el);
   });
   root.addEventListener("input",function(e){
     if(e.target.matches("[data-mb-ink-input]")){
@@ -6900,9 +6989,11 @@ function renderList(){
   }else{
     html+='<div class="mb-list">'+letters.map(function(l){
       var isIn=l.dir==="in";
-      var who=isIn?{name:"ASTRA:INK 四人",img:"assets/group/group-wide-t5a3dgz0.jpg",accent:"#f5c04e"}:memberOf(l.to);
+      var who=!isIn?memberOf(l.to):(l.gift
+        ?{name:"星蝕方舟娛樂",img:"assets/group/group-wide-t5a3dgz0.jpg",accent:"#f5c04e"}
+        :{name:"ASTRA:INK 四人",img:"assets/group/group-wide-t5a3dgz0.jpg",accent:"#f5c04e"});
       var st=letterStatus(l);
-      var unread=(isIn&&!l.read)||(!isIn&&replyArrived(l)&&!l.reply.read);
+      var unread=(isIn&&(!l.read||(l.gift&&!l.claimed)))||(!isIn&&replyArrived(l)&&!l.reply.read);
       var title=l.title||(isIn?"來自四人的信":"寄給"+who.name+"的信");
       var snip=(!isIn&&replyArrived(l))?l.reply.body:(l.body||"（只寄了星墨，沒有寫字）");
       return '<button type="button" class="mb-row'+(unread?" unread":"")+'" data-mb="open" data-id="'+l.id+'">'+
@@ -6912,7 +7003,10 @@ function renderList(){
         '<span class="mb-row-title">'+esc(title)+'</span>'+
         '<span class="mb-row-snip">'+esc(snip.replace(/\n+/g," "))+'</span>'+
         '<span class="mb-tags">'+(st?'<span class="mb-tag '+st.cls+'">'+esc(st.text)+'</span>':"")+
-        (l.ink>0?'<span class="mb-tag ink">星墨 '+fmtNum(l.ink)+'</span>':"")+'</span>'+
+        (l.ink>0?'<span class="mb-tag ink">星墨 '+fmtNum(l.ink)+'</span>':"")+
+        (l.gift?(l.claimed
+          ?'<span class="mb-tag">禮包已領取</span>'
+          :'<span class="mb-tag ink">可領星墨 '+fmtNum(l.giftInk)+'</span>'):"")+'</span>'+
         '</span></button>';
     }).join("")+"</div>";
   }
@@ -6966,13 +7060,23 @@ function renderRead(){
   if(l.dir==="in"&&!l.read){l.read=true;changed=true;}
   if(l.dir==="out"&&replyArrived(l)&&!l.reply.read){l.reply.read=true;changed=true;}
   if(changed)saveStore();
-  var html='<button type="button" class="mb-back" data-mb="list">‹ 回郵箱</button>';
+  var html='<p class="mb-status" aria-live="polite">'+esc(statusMsg)+'</p>'+
+    '<button type="button" class="mb-back" data-mb="list">‹ 回郵箱</button>';
   if(l.dir==="in"){
+    var sender=l.gift?"星蝕方舟娛樂":"ASTRA:INK 四人";
     html+='<div class="mb-letter reply"><div class="mb-letter-head">'+
-      '<img class="mb-ava" style="--mb-accent:#f5c04e" src="assets/group/group-wide-t5a3dgz0.jpg" alt="ASTRA:INK 四人">'+
-      '<div><b>ASTRA:INK 四人</b><small>'+fmtTime(l.sentAt)+'</small></div></div>'+
+      '<img class="mb-ava" style="--mb-accent:#f5c04e" src="assets/group/group-wide-t5a3dgz0.jpg" alt="'+esc(sender)+'">'+
+      '<div><b>'+esc(sender)+'</b><small>'+fmtTime(l.sentAt)+'</small></div></div>'+
       (l.title?"<h3>"+esc(l.title)+"</h3>":"")+
       '<div class="mb-letter-text">'+esc(l.body)+"</div></div>";
+    if(l.gift){
+      html+='<div class="mb-gift"><small>'+esc(l.title||"禮包")+'</small>'+
+        '<span class="mb-gift-amount">星墨 '+fmtNum(l.giftInk)+'</span>'+
+        (l.claimed
+          ?'<p class="mb-claimed">✓ 已領取'+(l.claimedAt?"・"+fmtTime(l.claimedAt):"")+'</p>'
+          :'<button type="button" class="mb-claim" data-mb="claim-gift">領取 '+fmtNum(l.giftInk)+' 星墨</button>')+
+        "</div>";
+    }
   }else{
     var m=memberOf(l.to);
     var p=playerProfile();
@@ -6995,7 +7099,8 @@ function renderRead(){
         '回信到了會出現在這裡，郵箱入口也會提醒你。</div>';
     }
   }
-  html+='<div><button type="button" class="mb-delete" data-mb="delete">刪掉這封信</button></div>';
+  if(!l.gift)
+    html+='<div><button type="button" class="mb-delete" data-mb="delete">刪掉這封信</button></div>';
   return html;
 }
 function render(){
@@ -7109,6 +7214,37 @@ function sendLetter(btn){
     setError("寄信的時候出了點問題，信還沒寄出。再試一次看看。");
   });
 }
+function claimGift(btn){
+  var s=loadStore(),l=null;
+  s.letters.forEach(function(x){if(x.id===currentId)l=x;});
+  if(!l||!l.gift||l.claimed)return;
+  var g=giftOf(l.gift);
+  var amount=Math.max(0,Math.floor(Number(l.giftInk)||(g?g.ink:0)));
+  if(!amount)return;
+  var actions=window.__astraActions;
+  if(!actions||!actions.grantStarInk){
+    statusMsg="現在還領不了，稍等一下再試一次。";
+    render();return;
+  }
+  btn.disabled=true;btn.textContent="領取中……";
+  actions.grantStarInk({amount:amount,source:"郵箱・"+(l.title||"禮包"),
+    claimId:"mailbox-gift-"+l.gift+"-v1"}).then(function(res){
+    if(!s.giftsClaimed)s.giftsClaimed={};
+    l.claimed=true;l.claimedAt=Date.now();l.read=true;
+    s.giftsClaimed[l.gift]=1;
+    saveStore();
+    statusMsg=(res&&res.ok)
+      ?"領到了！星墨 +"+fmtNum(amount)+"，收支紀錄查得到。"
+      :"這份禮包之前已經領過了，不會重複發。";
+    refreshGameState();
+    render();
+  }).catch(function(){
+    btn.disabled=false;
+    btn.textContent="領取 "+fmtNum(amount)+" 星墨";
+    statusMsg="領取的時候出了點問題，禮包還在，再試一次看看。";
+    render();
+  });
+}
 function deleteLetter(btn){
   if(!btn.classList.contains("confirm")){
     btn.classList.add("confirm");
@@ -7132,7 +7268,8 @@ function openMailbox(){
   if(pollTimer)window.clearInterval(pollTimer);
   pollTimer=window.setInterval(function(){
     if(!root.classList.contains("open"))return;
-    var s=loadStore(),arrived=false;
+    var before=store&&store.letters?store.letters.length:0;
+    var s=loadStore(),arrived=s.letters.length!==before;
     s.letters.forEach(function(l){
       if(l.dir==="out"&&l.reply&&!l.reply.read&&replyArrived(l)&&!l._announced){
         l._announced=true;arrived=true;
@@ -7148,6 +7285,10 @@ function closeMailbox(){
   if(pollTimer){window.clearInterval(pollTimer);pollTimer=null;}
 }
 window.__astraOpenMailbox=openMailbox;
+window.addEventListener("storage",function(e){
+  if(!e.key||e.key==="astra-cloud-session-v1"||/^sb-.*-auth-token$/.test(e.key))
+    window.__astraMailboxEnsureGifts();
+});
 })();
 </script>
 <style>
