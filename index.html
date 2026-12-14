@@ -1187,7 +1187,14 @@ var privateData=null,privatePhotos=[],privateLoaded=false;
 var privateLoading=false,privateLastTry=0,privateSignedUntil=0,privatePhotoIndex=0;
 function canSeePrivate(){return privateLoaded||isExclusivePlayer();}
 function privateConfig(){
-  var cfg={};
+  /* 公開設定預設值：publishable key 本來就可公開，資料靠登入與 RLS 保護；
+     外部設定（localStorage／window 全域）仍可覆蓋下面每一項。 */
+  var cfg={
+    supabaseUrl:"https://cdcrzhettdccvlxhlygd.supabase.co",
+    supabaseAnonKey:"sb_publishable_fGqdKzMaseaEDzAcb_Pafw_QOJ3pOgv",
+    bucket:"private-companion",
+    table:"private_characters"
+  };
   try{
     var saved=JSON.parse(window.localStorage.getItem("astra-private-config-v1")||"null");
     if(saved&&typeof saved==="object")cfg=Object.assign(cfg,saved);
@@ -1196,8 +1203,10 @@ function privateConfig(){
     cfg=Object.assign(cfg,window.__ASTRA_SUPABASE__);
   if(window.__ASTRA_PRIVATE_CONFIG__&&typeof window.__ASTRA_PRIVATE_CONFIG__==="object")
     cfg=Object.assign(cfg,window.__ASTRA_PRIVATE_CONFIG__);
-  cfg.url=String(cfg.supabaseUrl||cfg.url||"").replace(/\/+$/,"");
-  cfg.key=String(cfg.supabaseAnonKey||cfg.anonKey||cfg.publishableKey||cfg.key||"");
+  /* 別名欄位（url／key 等）只會來自外部設定，優先於預設的正式欄位，
+     外部用哪種寫法覆蓋都有效。 */
+  cfg.url=String(cfg.url||cfg.supabaseUrl||"").replace(/\/+$/,"");
+  cfg.key=String(cfg.key||cfg.publishableKey||cfg.anonKey||cfg.supabaseAnonKey||"");
   cfg.bucket=String(cfg.bucket||"private-companion");
   cfg.table=String(cfg.table||"private_characters");
   cfg.client=cfg.client||window.__astraSupabaseClient||window.supabaseClient||null;
@@ -1207,6 +1216,18 @@ function privateSession(cfg){
   var raw=(cfg&&cfg.session)||window.__ASTRA_SUPABASE_SESSION__||null;
   var token=(cfg&&cfg.accessToken)||(raw&&(raw.access_token||raw.accessToken))||"";
   var user=(raw&&raw.user)||(cfg&&cfg.user)||null;
+  if(!token){
+    /* 雲端帳號層把登入 session 存在 astra-cloud-session-v1
+       （access_token 與 user.id），先讀它，再退回 supabase-js 的儲存格式。 */
+    try{
+      var cloud=JSON.parse(window.localStorage.getItem("astra-cloud-session-v1")||"null");
+      var cs=cloud&&(cloud.currentSession||cloud.session||
+        (cloud.data&&cloud.data.session)||cloud);
+      if(cs&&(cs.access_token||cs.accessToken)){
+        token=cs.access_token||cs.accessToken;user=cs.user||user;
+      }
+    }catch(e){}
+  }
   if(!token){
     try{
       for(var i=0;i<window.localStorage.length;i++){
