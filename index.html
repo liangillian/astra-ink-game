@@ -1186,6 +1186,16 @@ var PRIVATE_QUICK={
 var privateData=null,privatePhotos=[],privateLoaded=false;
 var privateLoading=false,privateLastTry=0,privateSignedUntil=0,privatePhotoIndex=0;
 function canSeePrivate(){return privateLoaded||isExclusivePlayer();}
+function privateLogError(info){
+  try{
+    var rec=Object.assign({ts:Date.now()},info||{});
+    if(window.console&&console.warn)console.warn("[astra-private]",rec);
+    window.localStorage.setItem("astra-private-last-error",JSON.stringify(rec));
+  }catch(e){}
+}
+function privateClearError(){
+  try{window.localStorage.removeItem("astra-private-last-error");}catch(e){}
+}
 function privateConfig(){
   /* 公開設定預設值：publishable key 本來就可公開，資料靠登入與 RLS 保護；
      外部設定（localStorage／window 全域）仍可覆蓋下面每一項。 */
@@ -1301,7 +1311,7 @@ async function loadPrivateCompanion(force){
   if(!force&&Date.now()-privateLastTry<15000)return privateLoaded;
   privateLastTry=Date.now();
   var cfg=privateConfig(),session=privateSession(cfg);
-  if(!cfg.client&&(!cfg.url||!cfg.key))return false;
+  if(!cfg.client&&(!cfg.url||!cfg.key)){privateLogError({reason:"no-config"});return false;}
   privateLoading=true;
   try{
     var character=null;
@@ -1311,29 +1321,47 @@ async function loadPrivateCompanion(force){
         var sess=got&&got.data&&got.data.session;
         if(sess)session={accessToken:sess.access_token,user:sess.user};
       }
-      if(!session)return false;
+      if(!session){privateLogError({reason:"no-session"});return false;}
       var query=await cfg.client.from(cfg.table).select("character").limit(1).maybeSingle();
-      if(query&&query.error)throw query.error;
+      if(query&&query.error){
+        privateLogError({reason:"http",status:query.error.status||query.error.code||null,
+          detail:String(query.error.message||query.error).slice(0,300)});
+        return false;
+      }
       character=query&&query.data&&query.data.character;
     }else{
-      if(!session)return false;
+      if(!session){privateLogError({reason:"no-session"});return false;}
       var headers={apikey:cfg.key,Authorization:"Bearer "+session.accessToken};
       var res=await fetch(cfg.url+"/rest/v1/"+encodeURIComponent(cfg.table)+
         "?select=character&limit=1",{headers:headers});
-      if(!res.ok)return false;
+      if(!res.ok){
+        var errBody=await res.json().catch(function(){return null;});
+        privateLogError({reason:"http",status:res.status,
+          detail:String((errBody&&(errBody.message||errBody.error||errBody.hint))||"").slice(0,300)});
+        return false;
+      }
       var rows=await res.json();
       character=rows&&rows[0]&&rows[0].character;
     }
-    if(!character||typeof character!=="object")return false;
+    if(!character||typeof character!=="object"){
+      privateLogError({reason:"empty-rows"});return false;
+    }
     var rawPhotos=Array.isArray(character.photos)?character.photos:[];
     var paths=rawPhotos.map(function(x){return privatePhotoPath(x&&x.path,session);}).filter(Boolean);
     var signedByPath={};
     if(paths.length&&cfg.client&&cfg.client.storage){
-      var signed=await cfg.client.storage.from(cfg.bucket).createSignedUrls(paths,3600);
-      if(signed&&signed.error)throw signed.error;
-      (signed&&signed.data||[]).forEach(function(x){
-        if(x&&x.path&&x.signedUrl)signedByPath[x.path]=x.signedUrl;
-      });
+      try{
+        var signed=await cfg.client.storage.from(cfg.bucket).createSignedUrls(paths,3600);
+        if(signed&&signed.error)
+          privateLogError({reason:"sign-failed",
+            detail:String(signed.error.message||signed.error).slice(0,300)});
+        (signed&&signed.data||[]).forEach(function(x){
+          if(x&&x.path&&x.signedUrl)signedByPath[x.path]=x.signedUrl;
+        });
+      }catch(signErr){
+        privateLogError({reason:"sign-failed",
+          detail:String((signErr&&signErr.message)||signErr).slice(0,300)});
+      }
     }else if(paths.length){
       var signRes=await fetch(cfg.url+"/storage/v1/object/sign/"+encodeURIComponent(cfg.bucket),{
         method:"POST",
@@ -1341,11 +1369,17 @@ async function loadPrivateCompanion(force){
         body:JSON.stringify({expiresIn:3600,paths:paths})
       });
       if(signRes.ok){
-        var signedRows=await signRes.json();
+        var signedRows=await signRes.json().catch(function(){return null;});
         (Array.isArray(signedRows)?signedRows:[]).forEach(function(x){
           if(x&&x.path&&(x.signedURL||x.signedUrl))
             signedByPath[x.path]=signedUrlValue(cfg,x.signedURL||x.signedUrl);
         });
+        if(!Object.keys(signedByPath).length)
+          privateLogError({reason:"sign-failed",status:signRes.status,detail:"no signed urls"});
+      }else{
+        var signBody=await signRes.json().catch(function(){return null;});
+        privateLogError({reason:"sign-failed",status:signRes.status,
+          detail:String((signBody&&(signBody.message||signBody.error))||"").slice(0,300)});
       }
     }
     var photos=rawPhotos.map(function(x,i){
@@ -1355,8 +1389,12 @@ async function loadPrivateCompanion(force){
         moods:Array.isArray(x&&x.moods)?x.moods:[],
         signedUrl:signedByPath[path]||""};
     });
-    return applyPrivateCharacter(character,photos);
+    var applied=applyPrivateCharacter(character,photos);
+    if(applied&&Object.keys(signedByPath).length===paths.length)privateClearError();
+    return applied;
   }catch(e){
+    privateLogError({reason:"exception",
+      detail:String((e&&e.message)||e).slice(0,300)});
     return false;
   }finally{
     privateLoading=false;
@@ -3854,10 +3892,14 @@ function render(){
   else if(view==="conv")renderConv();
   else if(view==="dream")renderDream();
 }
+function isAiFallbackSys(m){
+  return !!(m&&m.sys&&/一般回覆/.test(String(m.text||"")));
+}
 function lastMsgText(conv){
   var st=convState(conv.id);
-  if(!st.msgs.length)return "還沒有聊過，點進去說句話吧";
-  var m=st.msgs[st.msgs.length-1];
+  var visible=st.msgs.filter(function(x){return !isAiFallbackSys(x);});
+  if(!visible.length)return "還沒有聊過，點進去說句話吧";
+  var m=visible[visible.length-1];
   var who=m.from==="me"?"你":(PEOPLE[m.from]?PEOPLE[m.from].name:"");
   var txt=m.sys?m.text:(m.privatePhoto!=null?"傳了一張照片":(m.img?"傳了一張照片":fill(m.text,m.from)));
   return (conv.type==="group"&&who?who+"：":"")+txt;
@@ -3926,6 +3968,7 @@ function renderListRows(){
 }
 
 function msgHtml(m,conv){
+  if(isAiFallbackSys(m))return "";
   if(m.sys){
     return '<div class="ac-sys'+(m.down?" down":"")+'"><span>'+esc(m.text)+"</span></div>";
   }
@@ -4540,12 +4583,11 @@ function buildGroupReplies(conv,text,intent){
    session 的 access_token 與既有 publishable key（privateConfig 讀到的那把）。
    登入玩家送出訊息後優先呼叫中繼，逾時（15 秒）／401／429／502／網路
    錯誤／未登入，一律自動退回原本關鍵字回覆，聊天不中斷、不卡住，
-   並在聊天頁小字提示一次。私人角色不走 AI，維持原台詞。
+   也不顯示任何 AI 失敗提示。私人角色不走 AI，維持原台詞。
    history／memories 只取目前這位玩家自己存檔的紀錄（store 已依玩家
    分開存），夢境聊只帶夢境自己的 history、不帶現實記憶，互不混雜。 */
 var AI_RELAY_URL="https://cdcrzhettdccvlxhlygd.supabase.co/functions/v1/chat-relay";
 var AI_CHARACTER={viren:"lujin",silas:"baiyuche",nova:"xiayaoan",noir:"shenluheng"};
-var aiNoticeShown=false;
 function aiEligibleDm(who){
   if(who==="privateCompanion")return false;
   return MEMBERS.indexOf(who)>=0||ALL_STAFF.indexOf(who)>=0;
@@ -4644,13 +4686,21 @@ async function aiAuth(){
   }
   return {cfg:cfg,session:session};
 }
+function aiLogError(info){
+  try{
+    var rec=Object.assign({ts:Date.now()},info||{});
+    if(window.console&&console.warn)console.warn("[astra-ai]",rec);
+    window.localStorage.setItem("astra-ai-last-error",JSON.stringify(rec));
+  }catch(e){}
+}
 async function aiReply(payload){
   var auth=await aiAuth();
   if(!auth.session||!auth.session.accessToken){
-    /* 未登入一律退回一般回覆並小字提示一次（不每則跳）；
-       有登入設定時提示登入，沒有時用「AI 暫時忙碌」說法。 */
+    /* 未登入一律直接退回一般回覆，不顯示提示，只記除錯紀錄。 */
     var configured=!!(auth.cfg.url||auth.cfg.key||auth.cfg.client);
-    return {ok:false,reason:configured?"unauth":"unconfigured"};
+    var noAuthReason=configured?"unauth":"unconfigured";
+    aiLogError({reason:noAuthReason});
+    return {ok:false,reason:noAuthReason};
   }
   var headers={"Content-Type":"application/json",
     Authorization:"Bearer "+auth.session.accessToken};
@@ -4666,13 +4716,24 @@ async function aiReply(payload){
         raceTimer=window.setTimeout(function(){reject(new Error("ai-timeout"));},15000);
       })
     ]);
-    if(!res.ok)
+    if(!res.ok){
+      var errData=await res.json().catch(function(){return null;});
+      aiLogError({reason:res.status===429?"quota":"busy",status:res.status,
+        error:errData&&errData.error!=null?String(
+          typeof errData.error==="string"?errData.error:JSON.stringify(errData.error)).slice(0,300):null,
+        detail:errData&&errData.detail!=null?String(
+          typeof errData.detail==="string"?errData.detail:JSON.stringify(errData.detail)).slice(0,500):null,
+        geminiStatus:errData?(errData.geminiStatus!=null?errData.geminiStatus:
+          (errData.gemini_status!=null?errData.gemini_status:null)):null});
       return {ok:false,reason:res.status===429?"quota":"busy",status:res.status};
+    }
     var data=await res.json().catch(function(){return null;});
     var reply=data&&typeof data.reply==="string"?data.reply.trim():"";
-    if(!reply)return {ok:false,reason:"busy"};
+    if(!reply){aiLogError({reason:"busy",status:res.status,detail:"empty reply"});return {ok:false,reason:"busy"};}
+    try{window.localStorage.removeItem("astra-ai-last-error");}catch(e){}
     return {ok:true,reply:reply.slice(0,1200)};
   }catch(e){
+    aiLogError({reason:"busy",detail:String((e&&e.message)||e).slice(0,300)});
     return {ok:false,reason:"busy"};
   }finally{
     window.clearTimeout(timer);
@@ -4686,26 +4747,6 @@ function aiCleanReply(text,primary){
   prefix=PEOPLE[primary].name+":";
   if(t.indexOf(prefix)===0)t=t.slice(prefix.length).trim();
   return t;
-}
-function aiNoticeText(reason){
-  if(reason==="quota")return "AI 今日額度用完了，先用一般回覆陪你聊。";
-  if(reason==="unauth")return "尚未登入，先用一般回覆；登入後他們會記得更多。";
-  return "AI 暫時忙碌，先用一般回覆。";
-}
-function aiNotice(reason,convId){
-  if(aiNoticeShown)return;
-  aiNoticeShown=true;
-  appendMsg(convId,{sys:true,text:aiNoticeText(reason),ts:Date.now()});
-}
-function aiDreamNotice(reason,mid){
-  if(aiNoticeShown)return;
-  aiNoticeShown=true;
-  var m={sys:true,text:aiNoticeText(reason),ts:Date.now()};
-  dreamState(mid).push(m);saveStore();
-  var box=document.getElementById("ac-msgs");
-  if(box&&view==="dream"&&currentDream===mid){
-    box.insertAdjacentHTML("beforeend",msgHtml(m,null));scrollMsgs();
-  }
 }
 function sendText(text){
   if(busy||!text)return;
@@ -4812,12 +4853,10 @@ function sendText(text){
       }
       finish(finalReplies);
     }else{
-      aiNotice(result.reason,conv.id);
       finish(replies);
     }
   }).catch(function(){
     if(typing)typing.remove();
-    aiNotice("busy",conv.id);
     finish(replies);
   });
 }
@@ -4916,11 +4955,9 @@ function sendDreamText(text){
     if(aiText){
       deliver(aiText,250);
     }else{
-      aiDreamNotice(result.reason,mid);
       deliver(reply,600+Math.min(800,reply.length*24));
     }
   }).catch(function(){
-    aiDreamNotice("busy",mid);
     deliver(reply,600+Math.min(800,reply.length*24));
   });
 }
@@ -5043,8 +5080,12 @@ function initChat(){
   refreshPlayerStore();seed();ensurePrivateCompanion();loadPrivateCompanion(false);
   ensureNavButton();enhanceSceneStrips();
   window.addEventListener("storage",function(e){
-    if(!e.key||/^sb-.*-auth-token$/.test(e.key)||e.key==="astra-private-config-v1")
+    if(!e.key||/^sb-.*-auth-token$/.test(e.key)||
+       e.key==="astra-private-config-v1"||e.key==="astra-cloud-session-v1")
       loadPrivateCompanion(true);
+  });
+  window.addEventListener("focus",function(){
+    if(!privateLoaded)loadPrivateCompanion(false);
   });
   window.setInterval(function(){loadPrivateCompanion(false);},5*60*1000);
   var observer=new MutationObserver(queueEnsureNav);
