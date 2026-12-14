@@ -5798,6 +5798,16 @@ else init();
   .mh-bg-option[aria-pressed="true"]{border-color:#f5c04e;background:#241a05}
   .mh-bg-option[aria-pressed="true"]::after{content:"使用中";position:absolute;top:.75rem;right:.75rem;
     background:#f5c04e;color:#241a05;border-radius:999px;padding:.18rem .55rem;font-size:.72rem;font-weight:1000}
+  .mh-bg-count{color:#f5c04e !important;font-weight:1000 !important}
+  .mh-bg-status{margin:.7rem 0 0;color:#ffd98a;font-size:.88rem;font-weight:800;line-height:1.55}
+  .mh-bg-status:empty{display:none}
+  .mh-bg-option.locked{cursor:not-allowed}
+  .mh-bg-option.locked img{filter:grayscale(.75) brightness(.5)}
+  .mh-bg-option.locked b{color:#a49db5}
+  .mh-bg-lock{position:absolute;top:.75rem;left:.75rem;background:rgba(10,7,18,.85);color:#e9e2f5;
+    border:1px solid #4a3d68;border-radius:999px;padding:.18rem .55rem;font-size:.72rem;font-weight:1000}
+  .mh-bg-cond{display:block;padding:0 .35rem .3rem;color:#a49db5;font-size:.74rem;
+    font-weight:700;line-height:1.5}
   body.mh-open .ly-nav button[data-cat="main"]{color:#f5c04e}
   @media (min-width:761px){
     .mh-wrap{padding:1rem 1.2rem calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -5839,26 +5849,52 @@ var BACKGROUNDS=[
    alt:"ASTRA:INK 紫色演唱會舞台：星雲大螢幕與燈海"},
   {id:"practice",label:"練習室",src:"assets/group/scene-practice.jpg",
    alt:"ASTRA:INK 鏡面練習室：整面鏡牆與木地板"},
-  {id:"studio",label:"錄音室",src:"assets/group/scene-studio.jpg",
-   alt:"ASTRA:INK 錄音室：調音台與玻璃後的錄音間"},
-  {id:"studio-night",label:"錄音室・深夜",src:"assets/group/scene-studio-alt.jpg",
-   alt:"深夜的 ASTRA:INK 錄音室：紫色燈光"},
-  {id:"meeting-sunset",label:"會議室・黃昏",src:"assets/group/scene-meeting-alt.jpg",
-   alt:"星蝕方舟娛樂會議室：落地窗外的夕陽城市"},
-  {id:"meeting",label:"會議室・夜晚",src:"assets/group/scene-meeting.jpg",
-   alt:"星蝕方舟娛樂會議室：長桌盡頭的大螢幕亮著月亮標誌"},
   {id:"dorm-day",label:"宿舍・白天",src:"assets/group/scene-dorm-day.jpg",
    alt:"白天的宿舍客廳：大沙發、唱片牆與落地窗"},
-  {id:"dorm",label:"宿舍・夜晚",src:"assets/group/scene-dorm-night.jpg",
-   alt:"夜晚的宿舍客廳：沙發、唱片牆與窗外夜景"},
-  {id:"restaurant",label:"餐廳",src:"assets/group/scene-restaurant.jpg",
-   alt:"餐廳與開放式廚房：長木桌與吧台"},
-  {id:"backstage",label:"後台",src:"assets/group/scene-backstage-four-rjf6mjxc.webp",
+  {id:"meeting-sunset",label:"會議室・黃昏",src:"assets/group/scene-meeting-alt.jpg",unlock:{type:"chapter",n:2},
+   alt:"星蝕方舟娛樂會議室：落地窗外的夕陽城市"},
+  {id:"studio",label:"錄音室",src:"assets/group/scene-studio.jpg",unlock:{type:"chapter",n:3},
+   alt:"ASTRA:INK 錄音室：調音台與玻璃後的錄音間"},
+  {id:"meeting",label:"會議室・夜晚",src:"assets/group/scene-meeting.jpg",unlock:{type:"chapter",n:4},
+   alt:"星蝕方舟娛樂會議室：長桌盡頭的大螢幕亮著月亮標誌"},
+  {id:"studio-night",label:"錄音室・深夜",src:"assets/group/scene-studio-alt.jpg",unlock:{type:"maxAff",n:40},
+   alt:"深夜的 ASTRA:INK 錄音室：紫色燈光"},
+  {id:"backstage",label:"後台",src:"assets/group/scene-backstage-four-rjf6mjxc.webp",unlock:{type:"chapter",n:5},
    alt:"陸燼、白予澈、夏曜安、沈律衡在後台準備演出"},
-  {id:"rooftop",label:"天台星夜",src:"assets/group/scene-rooftop-four-mzns986b.webp",
+  {id:"daily",label:"便利商店日常",src:"assets/group/group-daily-convenience-yhcg49kc.jpg",unlock:{type:"chapter",n:6},
+   alt:"陸燼、白予澈、夏曜安、沈律衡在便利商店買宵夜"},
+  {id:"rooftop",label:"天台星夜",src:"assets/group/scene-rooftop-four-mzns986b.webp",unlock:{type:"chapter",n:7},
    alt:"陸燼、白予澈、夏曜安、沈律衡在天台看星星"},
-  {id:"daily",label:"便利商店日常",src:"assets/group/group-daily-convenience-yhcg49kc.jpg",
-   alt:"陸燼、白予澈、夏曜安、沈律衡在便利商店買宵夜"}
+  {id:"restaurant",label:"餐廳",src:"assets/group/scene-restaurant.jpg",unlock:{type:"day",n:3},
+   alt:"餐廳與開放式廚房：長木桌與吧台"},
+  {id:"dorm",label:"宿舍・夜晚",src:"assets/group/scene-dorm-night.jpg",unlock:{type:"day",n:5},
+   alt:"夜晚的宿舍客廳：沙發、唱片牆與窗外夜景"},
+  {id:"practice-four",label:"練習室・四人",src:"assets/group/group-practice-room-v0q2z67f.jpg",unlock:{type:"cardStory",n:1},
+   alt:"陸燼、白予澈、夏曜安、沈律衡在練習室排練"},
+  {id:"hotpot",label:"火鍋日常",src:"assets/group/group-daily-hotpot-qg5crhpm.jpg",unlock:{type:"totalAff",n:80},
+   alt:"陸燼、白予澈、夏曜安、沈律衡一起吃火鍋"},
+  {id:"street",label:"白天街道",src:"assets/group/group-day-street.jpg",unlock:{type:"day",n:7},
+   alt:"陸燼、白予澈、夏曜安、沈律衡走在白天的街道上"},
+  {id:"amusement",label:"遊樂園黃昏",src:"assets/group/group-daily-amusement-9d8a9r69.jpg",unlock:{type:"maxAff",n:60},
+   alt:"陸燼、白予澈、夏曜安、沈律衡在黃昏的遊樂園自拍"},
+  {id:"rooftop-daily",label:"天台日常",src:"assets/group/group-daily-rooftop-x3zf03fr.jpg",unlock:{type:"totalAff",n:160},
+   alt:"陸燼、白予澈、夏曜安、沈律衡在天台休息"},
+  {id:"night-city",label:"夜晚城市",src:"assets/group/group-night-city.jpg",unlock:{type:"maxAff",n:80},
+   alt:"陸燼、白予澈、夏曜安、沈律衡站在夜晚城市的霓虹燈前"},
+  {id:"concert",label:"星月演唱會",src:"assets/group/scene-concert-four-dz8bc1d5.webp",unlock:{type:"completed"},
+   alt:"陸燼、白予澈、夏曜安、沈律衡在星月舞台上演出"},
+  {id:"finale",label:"日蝕舞台",src:"assets/group/group-stage-finale-pzkrcs30.jpg",unlock:{type:"minAff",n:60},
+   alt:"陸燼、白予澈、夏曜安、沈律衡在日蝕舞台謝幕，彩帶紛飛"},
+  {id:"meeting-day",label:"出道企劃會議",src:"assets/group/group-meeting-day-zfz35c4p.jpg",unlock:{type:"cardStory",n:3},
+   alt:"陸燼、白予澈、夏曜安、沈律衡在會議室討論出道企劃"},
+  {id:"chibi-stage",label:"Q版舞台",src:"assets/group/group-chibi-stage-jk59229r.jpg",unlock:{type:"ssr",n:1},
+   alt:"Q版陸燼、白予澈、夏曜安、沈律衡在金色舞台上演出"},
+  {id:"white-stage",label:"白色星芒舞台",src:"assets/group/group-wide-t5a3dgz0.jpg",unlock:{type:"ssr",n:4},
+   alt:"陸燼、白予澈、夏曜安、沈律衡站在白色星芒舞台上"},
+  {id:"chibi-dorm",label:"Q版宿舍",src:"assets/group/group-chibi-dorm-6zdx3wbt.jpg",unlock:{type:"achievement",n:3},
+   alt:"Q版陸燼、白予澈、夏曜安、沈律衡在宿舍沙發上吃甜點"},
+  {id:"stage-cafe",label:"舞台與咖啡廳",src:"assets/group/scene-stage-cafe-tjycpq0w.jpg",unlock:{type:"festival"},
+   alt:"左邊是 Ink the Stars 舞台，右邊是四人在咖啡廳休息"}
 ];
 var CHAPTERS=["星蝕方舟的新人","練習室的星星","深夜錄音室","想法板上的四個人",
   "後台的皇冠","便利商店與天台","出道前夜","Ink the Stars"];
@@ -5892,6 +5928,74 @@ function selectedBackground(){
   var id="stage";
   try{id=window.localStorage.getItem(BG_KEY)||"stage";}catch(e){}
   return BACKGROUNDS.filter(function(x){return x.id===id;})[0]||BACKGROUNDS[0];
+}
+var FESTIVAL_KEY="astra-home-bg-festival-v1";
+function festivalUnlocked(){
+  try{if(window.localStorage.getItem(FESTIVAL_KEY))return true;}catch(e){}
+  var month=0,day=0;
+  try{
+    var parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",
+      month:"numeric",day:"numeric"}).formatToParts(new Date());
+    parts.forEach(function(part){
+      if(part.type==="month")month=Number(part.value);
+      if(part.type==="day")day=Number(part.value);
+    });
+  }catch(e){var now=new Date();month=now.getMonth()+1;day=now.getDate();}
+  var inWindow=(month===12&&day>=20&&day<=26)||(month===12&&day===31)||(month===1&&day===1);
+  if(inWindow){try{window.localStorage.setItem(FESTIVAL_KEY,"1");}catch(e){}return true;}
+  return false;
+}
+function progressStats(){
+  var save=readSave(),story=save.story||{},affs=MEMBERS.map(function(m){
+    var v=save.members&&save.members[m.id]?Number(save.members[m.id].affinity):0;
+    return isFinite(v)?v:0;
+  });
+  var gacha=save.gacha||{},cards=gacha.cards||{};
+  var ssrExtra={"sr-nova-hanfu-bunny":1,"sr-viren-hanfu-maple":1};
+  var ssrKinds=Object.keys(cards).filter(function(id){
+    return Number(cards[id])>0&&(id.indexOf("ssr-")===0||ssrExtra[id]);
+  }).length;
+  return {unlocked:clamp(story.unlocked||1,1,8),completed:!!story.completed,
+    day:Math.max(1,Number(save.day)||1),
+    maxAff:Math.max.apply(null,affs),minAff:Math.min.apply(null,affs),
+    totalAff:affs.reduce(function(a,b){return a+b;},0),
+    cardStories:Array.isArray(gacha.storyClaims)?gacha.storyClaims.length:0,
+    ssrKinds:ssrKinds,
+    achievements:Array.isArray(save.achievements)?save.achievements.length:0,
+    festival:festivalUnlocked()};
+}
+function storedBackgroundId(){
+  try{return window.localStorage.getItem(BG_KEY)||"";}catch(e){return "";}
+}
+function bgUnlocked(bg,stats){
+  if(!bg.unlock)return true;
+  if(bg.id===storedBackgroundId())return true; /* 已選用的背景不收回 */
+  var u=bg.unlock;
+  if(u.type==="chapter")return stats.unlocked>=u.n||stats.completed;
+  if(u.type==="completed")return stats.completed;
+  if(u.type==="day")return stats.day>=u.n;
+  if(u.type==="maxAff")return stats.maxAff>=u.n;
+  if(u.type==="minAff")return stats.minAff>=u.n;
+  if(u.type==="totalAff")return stats.totalAff>=u.n;
+  if(u.type==="cardStory")return stats.cardStories>=u.n;
+  if(u.type==="ssr")return stats.ssrKinds>=u.n;
+  if(u.type==="achievement")return stats.achievements>=u.n;
+  if(u.type==="festival")return stats.festival;
+  return true;
+}
+function bgConditionText(bg,stats){
+  var u=bg.unlock;if(!u)return "一開始就有";
+  if(u.type==="chapter")return "主線推進到第 "+u.n+" 章《"+CHAPTERS[u.n-1]+"》・目前已解鎖 "+stats.unlocked+"/8 章";
+  if(u.type==="completed")return "完成主線第 8 章《"+CHAPTERS[7]+"》";
+  if(u.type==="day")return "來到第 "+u.n+" 天・目前第 "+stats.day+" 天";
+  if(u.type==="maxAff")return "任一成員親密度達 "+u.n+"・目前最高 "+Math.round(stats.maxAff);
+  if(u.type==="minAff")return "四人親密度都達 "+u.n+"・目前最低 "+Math.round(stats.minAff);
+  if(u.type==="totalAff")return "四人親密度合計達 "+u.n+"・目前合計 "+Math.round(stats.totalAff);
+  if(u.type==="cardStory")return "抽卡後讀完 "+u.n+" 篇卡面劇情・目前已讀 "+stats.cardStories+" 篇";
+  if(u.type==="ssr")return "抽到 "+u.n+" 種不同的 SSR 卡・目前擁有 "+stats.ssrKinds+" 種";
+  if(u.type==="achievement")return "達成 "+u.n+" 個成就・目前已達成 "+stats.achievements+" 個";
+  if(u.type==="festival")return "聖誕期間（12/20–12/26）或跨年（12/31–1/1）進遊戲解鎖，之後保留";
+  return "";
 }
 function readSave(){
   try{return JSON.parse(window.localStorage.getItem(SAVE_KEY)||"null")||{};}
@@ -5972,9 +6076,9 @@ function build(){
   picker.className="mh-picker";
   picker.innerHTML='<div class="mh-picker-panel" role="dialog" aria-modal="true" aria-label="選擇主界面背景">'+
     '<div class="mh-picker-head"><div><h2>主界面背景</h2>'+
-    '<p>選一張喜歡的場景。選好會記住，下次進遊戲還是這張。</p></div>'+
+    '<p>選一張喜歡的場景，選好會記住。推主線章節、讀卡面劇情、抽到 SSR 都會解鎖新背景，還有親密度、成就與節日限定；已經在用的不會被收回。</p>'+'<p class="mh-bg-count" data-mh-bg-count></p></div>'+
     '<button type="button" class="mh-close" data-mh-close aria-label="關閉背景選擇">✕</button></div>'+
-    '<div class="mh-bg-grid" data-mh-bg-grid></div></div>';
+    '<p class="mh-bg-status" data-mh-bg-status aria-live="polite"></p>'+'<div class="mh-bg-grid" data-mh-bg-grid></div></div>';
   document.body.appendChild(picker);
 
   root.addEventListener("click",function(e){
@@ -6004,18 +6108,34 @@ function applyBackground(){
 }
 function openPicker(){
   build();
-  var current=selectedBackground().id;
+  var current=selectedBackground().id,stats=progressStats(),openCount=0;
   picker.querySelector("[data-mh-bg-grid]").innerHTML=BACKGROUNDS.map(function(bg){
-    return '<button type="button" class="mh-bg-option" data-mh-bg="'+bg.id+'" aria-pressed="'+
-      (bg.id===current?"true":"false")+'"><img src="'+bg.src+'" alt="'+esc(bg.alt)+
-      '" loading="lazy"><b>'+esc(bg.label)+"</b></button>";
+    var open=bgUnlocked(bg,stats);if(open)openCount++;
+    return '<button type="button" class="mh-bg-option'+(open?"":" locked")+'" data-mh-bg="'+bg.id+
+      '" aria-pressed="'+(bg.id===current?"true":"false")+'" data-mh-locked="'+(open?"false":"true")+
+      '"><img src="'+bg.src+'" alt="'+esc(bg.alt)+'" loading="lazy">'+
+      (open?"":'<span class="mh-bg-lock">未解鎖</span>')+
+      "<b>"+esc(bg.label)+"</b>"+
+      '<small class="mh-bg-cond">'+esc(open?(bg.unlock?"已解鎖":"一開始就有"):"解鎖條件："+bgConditionText(bg,stats))+"</small></button>";
   }).join("");
+  picker.querySelector("[data-mh-bg-count]").textContent=
+    "已解鎖 "+openCount+" / "+BACKGROUNDS.length+" 張";
+  picker.querySelector("[data-mh-bg-status]").textContent="";
   picker.classList.add("open");
   var close=picker.querySelector("[data-mh-close]");
   if(close)close.focus();
 }
 function closePicker(){if(picker)picker.classList.remove("open");}
 function chooseBackground(id){
+  var bg=BACKGROUNDS.filter(function(x){return x.id===id;})[0];
+  if(!bg)return;
+  var stats=progressStats();
+  if(!bgUnlocked(bg,stats)){
+    picker.querySelector("[data-mh-bg-status]").textContent=
+      "「"+bg.label+"」還沒解鎖："+bgConditionText(bg,stats)+"。";
+    return;
+  }
+  picker.querySelector("[data-mh-bg-status]").textContent="";
   try{window.localStorage.setItem(BG_KEY,id);}catch(e){}
   applyBackground();
   Array.prototype.forEach.call(picker.querySelectorAll("[data-mh-bg]"),function(btn){
