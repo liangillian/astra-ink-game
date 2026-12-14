@@ -4514,6 +4514,178 @@ function buildGroupReplies(conv,text,intent){
   replies.forEach(function(r){if(r.text)recordSaid(r.from,r.text);});
   return replies;
 }
+/* ---------- Gemini AI 聊天（經 Supabase Edge Function chat-relay 中繼） ----------
+   Gemini 鑰匙只放在 Supabase Secrets，不進前端程式碼；這裡只帶目前登入
+   session 的 access_token 與既有 publishable key（privateConfig 讀到的那把）。
+   登入玩家送出訊息後優先呼叫中繼，逾時（15 秒）／401／429／502／網路
+   錯誤／未登入，一律自動退回原本關鍵字回覆，聊天不中斷、不卡住，
+   並在聊天頁小字提示一次。私人角色不走 AI，維持原台詞。
+   history／memories 只取目前這位玩家自己存檔的紀錄（store 已依玩家
+   分開存），夢境聊只帶夢境自己的 history、不帶現實記憶，互不混雜。 */
+var AI_RELAY_URL="https://cdcrzhettdccvlxhlygd.supabase.co/functions/v1/chat-relay";
+var AI_CHARACTER={viren:"lujin",silas:"baiyuche",nova:"xiayaoan",noir:"shenluheng"};
+var aiNoticeShown=false;
+function aiEligibleDm(who){
+  if(who==="privateCompanion")return false;
+  return MEMBERS.indexOf(who)>=0||ALL_STAFF.indexOf(who)>=0;
+}
+/* 熟悉度門檻照舊：私下話題／打聽／行程提醒還沒解鎖時，
+   把限制寫進 memories 讓 AI 照規矩婉拒，不繞過解鎖、也不跳過 AI。 */
+function aiGateNote(who,text){
+  if(MEMBERS.indexOf(who)>=0){
+    if(/私下|秘密|只跟你說|心裡話|心事|只告訴我/.test(text)&&famOf(who)<10)
+      return "限制：熟悉度 "+famOf(who)+"，私下話題尚未解鎖（需熟悉度 10）。"+
+        "請溫柔婉拒私下話題，先陪玩家聊今天的日常，不要透露心事或秘密。";
+    return null;
+  }
+  if(ALL_STAFF.indexOf(who)>=0){
+    if(/打聽|消息|八卦|聽說/.test(text)&&famOf(who)<10)
+      return "限制：熟悉度 "+famOf(who)+"，打聽消息尚未解鎖（需熟悉度 10）。"+
+        "請客氣婉拒透露內部消息，先聊工作本身。";
+    if(/私下|秘密|心裡話|心事/.test(text)&&famOf(who)<30)
+      return "限制：熟悉度 "+famOf(who)+"，員工私下話題尚未解鎖（需熟悉度 30）。"+
+        "請婉拒私下話題，先陪玩家聊工作。";
+    if(/提醒.*行程|行程.*提醒|明天.*注意什麼/.test(text)&&famOf(who)<30)
+      return "限制：熟悉度 "+famOf(who)+"，行程提醒尚未解鎖（需熟悉度 30）。"+
+        "請說明等再熟一點會主動提醒，不要編造行程。";
+  }
+  return null;
+}
+function aiHistory(msgs,group){
+  var out=[];
+  (msgs||[]).forEach(function(m){
+    if(!m||m.sys||!m.text)return;
+    var t=String(m.text).trim();
+    if(!t)return;
+    if(m.from==="me")out.push({role:"user",text:t.slice(0,500)});
+    else if(m.from&&PEOPLE[m.from]&&m.from!=="privateCompanion")
+      out.push({role:"model",
+        text:((group?PEOPLE[m.from].name+"：":"")+fill(t,m.from)).slice(0,500)});
+  });
+  return out.slice(-10);
+}
+function aiMemories(personId){
+  var mem=ensureMemory(),out=[];
+  var items=mem.items.filter(function(it){
+    return it.who&&it.who.indexOf(personId)>=0;
+  });
+  items.sort(function(a,b){
+    return (b.important?1:0)-(a.important?1:0)||(b.ts||0)-(a.ts||0);
+  });
+  items.slice(0,8).forEach(function(it){
+    var s=it.kind+"："+it.fact;
+    if(it.text&&it.text!==it.fact)s+="（玩家說過：「"+it.text+"」）";
+    out.push(s.slice(0,160));
+  });
+  var talk=mem.talk[personId];
+  if(talk&&talk.count){
+    var rel="關係：和"+PEOPLE[personId].name+"聊過約 "+talk.count+
+      " 次，熟悉度 "+famOf(personId)+"（"+famStage(personId)+"）";
+    if(MEMBERS.indexOf(personId)>=0)rel+="，好感 "+affinityOf(personId);
+    out.push(rel);
+  }
+  var tc=mem.topicCount[personId]||{};
+  var tops=Object.keys(tc).sort(function(a,b){return tc[b]-tc[a];}).slice(0,3);
+  if(tops.length)out.push("常聊關鍵字："+tops.join("、"));
+  var mentions=mem.mentions[personId]||{};
+  var mentioned=Object.keys(mentions).filter(function(k){return PEOPLE[k];})
+    .sort(function(a,b){return mentions[b]-mentions[a];}).slice(0,3);
+  if(mentioned.length)
+    out.push("聊過的人："+mentioned.map(function(k){return PEOPLE[k].name;}).join("、"));
+  return out.slice(0,12);
+}
+function aiPayload(primary,text,opts){
+  var p=playerProfile();
+  return {
+    character:AI_CHARACTER[primary]||primary,
+    characterName:PEOPLE[primary].name,
+    message:String(text||"").slice(0,1000),
+    playerName:(p.name||p.preferredNickname||"").trim(),
+    scene:opts.scene,
+    dream:!!opts.dream,
+    group:!!opts.group,
+    history:opts.history||[],
+    memories:opts.memories||[]
+  };
+}
+async function aiAuth(){
+  var cfg=privateConfig(),session=privateSession(cfg);
+  if(cfg.client&&cfg.client.auth&&cfg.client.auth.getSession){
+    try{
+      var got=await Promise.race([
+        cfg.client.auth.getSession(),
+        new Promise(function(resolve){window.setTimeout(function(){resolve(null);},3000);})
+      ]);
+      var sess=got&&got.data&&got.data.session;
+      if(sess&&sess.access_token)
+        session={accessToken:sess.access_token,user:sess.user};
+    }catch(e){}
+  }
+  return {cfg:cfg,session:session};
+}
+async function aiReply(payload){
+  var auth=await aiAuth();
+  if(!auth.session||!auth.session.accessToken){
+    /* 未登入一律退回一般回覆並小字提示一次（不每則跳）；
+       有登入設定時提示登入，沒有時用「AI 暫時忙碌」說法。 */
+    var configured=!!(auth.cfg.url||auth.cfg.key||auth.cfg.client);
+    return {ok:false,reason:configured?"unauth":"unconfigured"};
+  }
+  var headers={"Content-Type":"application/json",
+    Authorization:"Bearer "+auth.session.accessToken};
+  if(auth.cfg.key)headers.apikey=auth.cfg.key;
+  var ctrl=window.AbortController?new AbortController():null;
+  var timer=window.setTimeout(function(){if(ctrl)ctrl.abort();},15000);
+  var raceTimer=null;
+  try{
+    var res=await Promise.race([
+      fetch(AI_RELAY_URL,{method:"POST",headers:headers,
+        body:JSON.stringify(payload),signal:ctrl?ctrl.signal:undefined}),
+      new Promise(function(_,reject){
+        raceTimer=window.setTimeout(function(){reject(new Error("ai-timeout"));},15000);
+      })
+    ]);
+    if(!res.ok)
+      return {ok:false,reason:res.status===429?"quota":"busy",status:res.status};
+    var data=await res.json().catch(function(){return null;});
+    var reply=data&&typeof data.reply==="string"?data.reply.trim():"";
+    if(!reply)return {ok:false,reason:"busy"};
+    return {ok:true,reply:reply.slice(0,1200)};
+  }catch(e){
+    return {ok:false,reason:"busy"};
+  }finally{
+    window.clearTimeout(timer);
+    if(raceTimer)window.clearTimeout(raceTimer);
+  }
+}
+function aiCleanReply(text,primary){
+  var t=fill(String(text||"").trim(),primary);
+  var prefix=PEOPLE[primary].name+"：";
+  if(t.indexOf(prefix)===0)t=t.slice(prefix.length).trim();
+  prefix=PEOPLE[primary].name+":";
+  if(t.indexOf(prefix)===0)t=t.slice(prefix.length).trim();
+  return t;
+}
+function aiNoticeText(reason){
+  if(reason==="quota")return "AI 今日額度用完了，先用一般回覆陪你聊。";
+  if(reason==="unauth")return "尚未登入，先用一般回覆；登入後他們會記得更多。";
+  return "AI 暫時忙碌，先用一般回覆。";
+}
+function aiNotice(reason,convId){
+  if(aiNoticeShown)return;
+  aiNoticeShown=true;
+  appendMsg(convId,{sys:true,text:aiNoticeText(reason),ts:Date.now()});
+}
+function aiDreamNotice(reason,mid){
+  if(aiNoticeShown)return;
+  aiNoticeShown=true;
+  var m={sys:true,text:aiNoticeText(reason),ts:Date.now()};
+  dreamState(mid).push(m);saveStore();
+  var box=document.getElementById("ac-msgs");
+  if(box&&view==="dream"&&currentDream===mid){
+    box.insertAdjacentHTML("beforeend",msgHtml(m,null));scrollMsgs();
+  }
+}
 function sendText(text){
   if(busy||!text)return;
   refreshPlayerStore();
@@ -4538,17 +4710,20 @@ function sendText(text){
     });
     return;
   }
+  var historyBefore=aiHistory(convState(conv.id).msgs,conv.type==="group");
   var learned=extractMemories(text,conv);
   appendMsg(conv.id,{from:"me",text:text,ts:Date.now()});
   refreshChips();
   var replies=conv.type==="dm"?buildDmReplies(conv,text,intent)
                                :buildGroupReplies(conv,text,intent);
   var delta=DELTA[intent]!=null?DELTA[intent]:1;
-  replySequence(conv,replies,function(){
+  /* 好感／熟悉度沿用原規則：AI 回覆與一般回覆一樣照常增減 */
+  function finish(finalReplies){
+  replySequence(conv,finalReplies,function(){
     var notes=[];
     if(conv.type==="dm"&&MEMBERS.indexOf(conv.who)>=0){
       var actual=applyAffinity(conv.who,delta,EMOTION[intent]||"平靜",
-        fill(replies[0].text,conv.who),"私人聊天");
+        fill(finalReplies[0].text,conv.who),"私人聊天");
       addFam(conv.who,1);
       if(actual>0)notes.push(PEOPLE[conv.who].name+" 好感 +"+actual+"・熟悉度 +1");
       else if(delta>0)notes.push(PEOPLE[conv.who].name+" 熟悉度 +1");
@@ -4584,6 +4759,45 @@ function sendText(text){
     if(/團購|咖啡|飲料|奶茶|宵夜|訂餐|便當/.test(text))maybeStaffTreat(conv);
     if(conv.id==="group-orbit2")checkOrbit2Friendship();
     if(view==="conv"&&currentConv&&currentConv.id===conv.id)renderConvHeadOnly();
+  });
+  }
+  /* 登入玩家優先走 Gemini AI：私聊由對方回，群聊由主要說話者回一則、
+     其餘成員維持原有短反應，不洗版；失敗一律退回上面的關鍵字回覆。
+     私人角色（dm-private）不走 AI。 */
+  var primary=conv.type==="dm"?conv.who:(replies[0]&&replies[0].from);
+  var useAi=!!primary&&primary!=="privateCompanion"&&
+    (conv.type==="group"||aiEligibleDm(conv.who));
+  if(!useAi){finish(replies);return;}
+  busy=true;refreshInputState();
+  var typing=showTyping(primary);
+  var gateNote=conv.type==="dm"?aiGateNote(conv.who,text):null;
+  var payload=aiPayload(primary,text,{
+    scene:conv.type==="dm"?("與"+PEOPLE[primary].name+"私聊"):conv.title,
+    group:conv.type==="group",dream:false,
+    history:historyBefore,
+    memories:(gateNote?[gateNote]:[]).concat(aiMemories(primary)).slice(0,12)});
+  aiReply(payload).then(function(result){
+    if(typing)typing.remove();
+    var aiText=result.ok?aiCleanReply(result.reply,primary):"";
+    if(aiText){
+      var finalReplies;
+      if(conv.type==="dm"){
+        finalReplies=[{from:primary,text:aiText}].concat(
+          replies.filter(function(r){return r.img||r.privatePhoto!=null;}));
+      }else{
+        finalReplies=[{from:primary,text:aiText}].concat(
+          replies.filter(function(r){return r.from!==primary;}))
+          .slice(0,groupLimit(conv));
+      }
+      finish(finalReplies);
+    }else{
+      aiNotice(result.reason,conv.id);
+      finish(replies);
+    }
+  }).catch(function(){
+    if(typing)typing.remove();
+    aiNotice("busy",conv.id);
+    finish(replies);
   });
 }
 function renderConvHeadOnly(){
@@ -4644,6 +4858,7 @@ function forgetDream(){
 }
 function sendDreamText(text){
   var mid=currentDream;
+  var historyBefore=aiHistory(dreamState(mid),false);
   var msgs=dreamState(mid);
   msgs.push({from:"me",text:text,ts:Date.now()});
   saveStore();
@@ -4656,18 +4871,37 @@ function sendDreamText(text){
   var reply=humanize(pickTopicLine(lines[topic]||lines[intent]||lines.fallback,topic,text,mid+":dream"),intent,false);
   busy=true;refreshInputState();
   var typing=showTyping(mid);
-  window.setTimeout(function(){
-    if(typing)typing.remove();
-    var m={from:mid,text:reply,ts:Date.now()};
-    dreamState(mid).push(m);
-    if(dreamState(mid).length>160)store.dreams[mid]=dreamState(mid).slice(-160);
-    saveStore();
-    var b=document.getElementById("ac-msgs");
-    if(b&&view==="dream"&&currentDream===mid){
-      b.insertAdjacentHTML("beforeend",msgHtml(m,null));scrollMsgs();
+  function deliver(finalText,delay){
+    window.setTimeout(function(){
+      if(typing)typing.remove();
+      var m={from:mid,text:finalText,ts:Date.now()};
+      dreamState(mid).push(m);
+      if(dreamState(mid).length>160)store.dreams[mid]=dreamState(mid).slice(-160);
+      saveStore();
+      var b=document.getElementById("ac-msgs");
+      if(b&&view==="dream"&&currentDream===mid){
+        b.insertAdjacentHTML("beforeend",msgHtml(m,null));scrollMsgs();
+      }
+      busy=false;refreshChips();
+    },delay);
+  }
+  /* 夢境聊也走 AI，但只帶夢境自己的 history、不帶現實記憶，
+     夢裡的話不影響好感與記憶（沿用原規則）。 */
+  var payload=aiPayload(mid,text,{
+    scene:"與"+PEOPLE[mid].name+"的夢境",group:false,dream:true,
+    history:historyBefore,memories:[]});
+  aiReply(payload).then(function(result){
+    var aiText=result.ok?aiCleanReply(result.reply,mid):"";
+    if(aiText){
+      deliver(aiText,250);
+    }else{
+      aiDreamNotice(result.reason,mid);
+      deliver(reply,600+Math.min(800,reply.length*24));
     }
-    busy=false;refreshChips();
-  },800+Math.min(800,reply.length*24));
+  }).catch(function(){
+    aiDreamNotice("busy",mid);
+    deliver(reply,600+Math.min(800,reply.length*24));
+  });
 }
 
 /* ---------- 記憶頁 ---------- */
