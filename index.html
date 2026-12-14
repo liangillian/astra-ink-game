@@ -1489,21 +1489,54 @@ function privateQuickPool(){
 }
 function maybePrivatePhoto(text,intent){
   if(!privateLoaded||!privatePhotos.length)return null;
-  var explicit=/照片|相片|自拍|傳圖|看看你|相簿/.test(text||"");
-  var eligible={greet:1,like:1,romance:1,praise:1,thanks:1,surprise:1,invite:1,
-    food:1,memory:1,care:1,sad:1,night:1,joke:1,work:1,music:1,question:1,fallback:1,apology:1};
-  if(!explicit&&!eligible[intent])return null;
-  store.privatePhotoTurn=(store.privatePhotoTurn||0)+1;
-  if(!explicit&&store.privatePhotoTurn%3!==1)return null;
-  var matches=[];
-  privatePhotos.forEach(function(photo,i){
-    if((photo.moods||[]).indexOf(intent)>=0)matches.push(i);
+  var t=String(text||"");
+  /* 抱怨或拒絕傳圖不是要求看照片：「你幹嘛突然傳圖」絕不觸發傳圖。 */
+  if(/不要傳|別傳|不用傳|不要看|不想看|幹嘛.*傳|為什麼.*傳|為何.*傳|突然傳|太頻繁|一直傳|傳太多|不要.*(照片|相片|自拍)|別.*(照片|相片|自拍)/.test(t))
+    return null;
+  /* 主動要求：要有明確的「想看／傳給我」說法，光提到照片不算。 */
+  var explicit=/(想看|要看|給我看|讓我看|看一下).{0,6}(照片|相片|自拍|圖|你)|看看你|想看你|要看你|(傳|發|貼)(?!的|過|了).{0,8}(照片|相片|自拍|圖)|(照片|相片|自拍).{0,4}(給我|呢|嗎|吧)|相簿/.test(t);
+  /* 從聊天紀錄算冷卻與最近傳過哪幾張，不新增存檔欄位。 */
+  var msgs=(store.convs&&store.convs["dm-private"]&&store.convs["dm-private"].msgs)||[];
+  var sent=[],playerSince=0,seenPhoto=false;
+  for(var i=msgs.length-1;i>=0;i--){
+    var m=msgs[i];
+    if(m&&m.privatePhoto!=null){seenPhoto=true;sent.push(m);}
+    else if(m&&m.from==="me"&&!seenPhoto)playerSince++;
+  }
+  if(!explicit){
+    /* 一般回覆不傳圖：只有喜歡／親密這類特殊情緒才有機會，
+       而且要隔很久——距上一張至少 25 則玩家訊息、至少 4 小時，
+       條件都過了也只有 15% 機率，偶爾出現才像真人。 */
+    if(intent!=="romance"&&intent!=="like")return null;
+    if(sent.length&&playerSince<25)return null;
+    if(sent.length&&Date.now()-(sent[0].ts||0)<4*60*60*1000)return null;
+    if(Math.random()>=0.15)return null;
+  }
+  /* 最近傳過的不重複：三天內傳過的、以及最近三張都先避開。 */
+  var recent={},now=Date.now();
+  sent.forEach(function(m,idx){
+    if(idx<3||now-(m.ts||0)<3*24*60*60*1000)recent[m.privatePhoto]=1;
   });
-  var pool=matches.length?matches:privatePhotos.map(function(_,i){return i;});
-  var last=typeof store.privatePhotoLast==="number"?store.privatePhotoLast:-1;
-  var choices=pool.filter(function(i){return i!==last;});
-  if(!choices.length)choices=pool;
-  var index=choices[Math.abs(store.privatePhotoTurn+String(text||"").length)%choices.length];
+  if(typeof store.privatePhotoLast==="number")recent[store.privatePhotoLast]=1;
+  var all=[],matches=[];
+  privatePhotos.forEach(function(photo,idx){
+    if(photo.avatar)return;
+    all.push(idx);
+    if((photo.moods||[]).indexOf(intent)>=0)matches.push(idx);
+  });
+  if(!all.length)all=privatePhotos.map(function(_,idx){return idx;});
+  var pool=matches.length?matches:all;
+  var choices=pool.filter(function(idx){return !recent[idx];});
+  if(!choices.length)choices=all.filter(function(idx){return !recent[idx];});
+  if(!choices.length){
+    /* 全部都最近傳過：自動傳圖直接放棄；玩家主動要求時，
+       至少避開上一張，真的只剩一張才重傳那張。 */
+    if(!explicit)return null;
+    var lastIdx=sent.length?sent[0].privatePhoto:store.privatePhotoLast;
+    choices=all.filter(function(idx){return idx!==lastIdx;});
+    if(!choices.length)choices=all;
+  }
+  var index=choices[Math.floor(Math.random()*choices.length)];
   store.privatePhotoLast=index;saveStore();
   return {from:"privateCompanion",text:"",privatePhoto:index};
 }
