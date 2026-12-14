@@ -7150,6 +7150,263 @@ function closeMailbox(){
 window.__astraOpenMailbox=openMailbox;
 })();
 </script>
+<style>
+  /* 解鎖提示：有新東西解鎖時從上方跳出，一次一張，點一下看下一張 */
+  #astra-unlock-toast{
+    position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;
+    transform:translate(-50%,-18px);z-index:200;
+    width:min(92vw,26rem);display:none;align-items:center;gap:.7rem;
+    padding:.65rem .8rem;border-radius:18px;cursor:pointer;text-align:left;
+    border:1px solid rgba(245,192,78,.65);background:rgba(42,33,16,.96);
+    color:#ffd98a;box-shadow:0 14px 40px rgba(0,0,0,.55);
+    opacity:0;transition:opacity .25s ease,transform .25s ease;
+    font-family:inherit;
+  }
+  #astra-unlock-toast.show{display:flex;opacity:1;transform:translate(-50%,0)}
+  #astra-unlock-toast .ut-thumb{
+    width:64px;height:40px;flex:0 0 auto;object-fit:cover;border-radius:10px;
+    border:1px solid rgba(245,192,78,.5);
+  }
+  #astra-unlock-toast .ut-ic{
+    width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    border-radius:12px;background:rgba(245,192,78,.16);color:#f5c04e;
+  }
+  #astra-unlock-toast .ut-body{flex:1;min-width:0}
+  #astra-unlock-toast .ut-title{display:block;font-size:13px;font-weight:900;letter-spacing:.04em}
+  #astra-unlock-toast .ut-sub{display:block;margin-top:.1rem;font-size:13px;font-weight:700;
+    line-height:1.45;color:rgba(255,233,173,.92)}
+  #astra-unlock-toast .ut-more{
+    flex:0 0 auto;align-self:flex-start;padding:.12rem .5rem;border-radius:999px;
+    background:#f5c04e;color:#241a05;font-size:11px;font-weight:900;
+  }
+  @media (prefers-reduced-motion:reduce){
+    #astra-unlock-toast{transition:none;transform:translate(-50%,0)}
+  }
+</style>
+<script>
+(function(){
+"use strict";
+/* ===== 解鎖提示 =====
+   盯著存檔的解鎖狀態：新背景、新歌、新章節、應援群成立時跳提示告訴玩家。
+   成就、專屬暱稱、路線結局、沉浸章完成原本就有提示，這裡不重複跳。
+   只讀存檔、不寫存檔；進遊戲時已經解鎖的不跳，換存檔／雲端同步一次補齊也不洗版。 */
+var SAVE_KEY="astra-ink-share-save-v1";
+var BG_KEY="astra-home-background-v1";
+var FESTIVAL_KEY="astra-home-bg-festival-v1";
+var CHAPTERS=["星蝕方舟的新人","練習室的星星","深夜錄音室","想法板上的四個人",
+  "後台的皇冠","便利商店與天台","出道前夜","Ink the Stars"];
+/* 與主界面背景同一份清單與解鎖條件（只列要解鎖的，一開始就有的不提示） */
+var BGS=[
+  {id:"meeting-sunset",label:"會議室・黃昏",src:"assets/group/scene-meeting-alt.jpg",unlock:{type:"chapter",n:2}},
+  {id:"studio",label:"錄音室",src:"assets/group/scene-studio.jpg",unlock:{type:"chapter",n:3}},
+  {id:"meeting",label:"會議室・夜晚",src:"assets/group/scene-meeting.jpg",unlock:{type:"chapter",n:4}},
+  {id:"studio-night",label:"錄音室・深夜",src:"assets/group/scene-studio-alt.jpg",unlock:{type:"maxAff",n:40}},
+  {id:"backstage",label:"後台",src:"assets/group/scene-backstage-four-rjf6mjxc.webp",unlock:{type:"chapter",n:5}},
+  {id:"daily",label:"便利商店日常",src:"assets/group/group-daily-convenience-yhcg49kc.jpg",unlock:{type:"chapter",n:6}},
+  {id:"rooftop",label:"天台星夜",src:"assets/group/scene-rooftop-four-mzns986b.webp",unlock:{type:"chapter",n:7}},
+  {id:"restaurant",label:"餐廳",src:"assets/group/scene-restaurant.jpg",unlock:{type:"day",n:3}},
+  {id:"dorm",label:"宿舍・夜晚",src:"assets/group/scene-dorm-night.jpg",unlock:{type:"day",n:5}},
+  {id:"practice-four",label:"練習室・四人",src:"assets/group/group-practice-room-v0q2z67f.jpg",unlock:{type:"cardStory",n:1}},
+  {id:"hotpot",label:"火鍋日常",src:"assets/group/group-daily-hotpot-qg5crhpm.jpg",unlock:{type:"totalAff",n:80}},
+  {id:"street",label:"白天街道",src:"assets/group/group-day-street.jpg",unlock:{type:"day",n:7}},
+  {id:"amusement",label:"遊樂園黃昏",src:"assets/group/group-daily-amusement-9d8a9r69.jpg",unlock:{type:"maxAff",n:60}},
+  {id:"rooftop-daily",label:"天台日常",src:"assets/group/group-daily-rooftop-x3zf03fr.jpg",unlock:{type:"totalAff",n:160}},
+  {id:"night-city",label:"夜晚城市",src:"assets/group/group-night-city.jpg",unlock:{type:"maxAff",n:80}},
+  {id:"concert",label:"星月演唱會",src:"assets/group/scene-concert-four-dz8bc1d5.webp",unlock:{type:"completed"}},
+  {id:"finale",label:"日蝕舞台",src:"assets/group/group-stage-finale-pzkrcs30.jpg",unlock:{type:"minAff",n:60}},
+  {id:"meeting-day",label:"出道企劃會議",src:"assets/group/group-meeting-day-zfz35c4p.jpg",unlock:{type:"cardStory",n:3}},
+  {id:"chibi-stage",label:"Q版舞台",src:"assets/group/group-chibi-stage-jk59229r.jpg",unlock:{type:"ssr",n:1}},
+  {id:"white-stage",label:"白色星芒舞台",src:"assets/group/group-wide-t5a3dgz0.jpg",unlock:{type:"ssr",n:4}},
+  {id:"chibi-dorm",label:"Q版宿舍",src:"assets/group/group-chibi-dorm-6zdx3wbt.jpg",unlock:{type:"achievement",n:3}},
+  {id:"stage-cafe",label:"舞台與咖啡廳",src:"assets/group/scene-stage-cafe-tjycpq0w.jpg",unlock:{type:"festival"}}
+];
+var ICONS={
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  note:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.6 2.2 3 4.6"/>',
+  sparkle:'<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/>'
+};
+function icon(name){
+  return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+"</svg>";
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function readSave(){
+  try{return JSON.parse(window.localStorage.getItem(SAVE_KEY)||"null")||{};}
+  catch(e){return {};}
+}
+function clamp(n,min,max){
+  n=Number(n);if(!isFinite(n))n=min;
+  return Math.max(min,Math.min(max,n));
+}
+/* 雙人同場記錄存在 astra-duet-met-<歌>:<存檔id>，掃同前綴的鍵 */
+function duetMet(){
+  var met={eclipse:false,sunday:false,checkmate:false};
+  try{
+    for(var i=0;i<window.localStorage.length;i++){
+      var k=window.localStorage.key(i)||"";
+      var m=k.match(/^astra-duet-met-(eclipse|sunday|checkmate)(?::|$)/);
+      if(m&&window.localStorage.getItem(k)==="1")met[m[1]]=true;
+    }
+  }catch(e){}
+  return met;
+}
+function festivalUnlocked(){
+  try{if(window.localStorage.getItem(FESTIVAL_KEY))return true;}catch(e){}
+  var month=0,day=0;
+  try{
+    var parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",
+      month:"numeric",day:"numeric"}).formatToParts(new Date());
+    parts.forEach(function(part){
+      if(part.type==="month")month=Number(part.value);
+      if(part.type==="day")day=Number(part.value);
+    });
+  }catch(e){var now=new Date();month=now.getMonth()+1;day=now.getDate();}
+  return (month===12&&day>=20&&day<=26)||(month===12&&day===31)||(month===1&&day===1);
+}
+function bgUnlocked(bg,stats,storedId){
+  if(bg.id===storedId)return true; /* 已選用的背景不收回，跟主界面同一規則 */
+  var u=bg.unlock;
+  if(u.type==="chapter")return stats.unlocked>=u.n||stats.completed;
+  if(u.type==="completed")return stats.completed;
+  if(u.type==="day")return stats.day>=u.n;
+  if(u.type==="maxAff")return stats.maxAff>=u.n;
+  if(u.type==="minAff")return stats.minAff>=u.n;
+  if(u.type==="totalAff")return stats.totalAff>=u.n;
+  if(u.type==="cardStory")return stats.cardStories>=u.n;
+  if(u.type==="ssr")return stats.ssrKinds>=u.n;
+  if(u.type==="achievement")return stats.achievements>=u.n;
+  if(u.type==="festival")return stats.festival;
+  return false;
+}
+/* 目前已解鎖的東西：key -> 提示內容。條件與遊戲本體、主界面背景一致。 */
+function computeUnlocks(){
+  var save=readSave(),story=save.story||{};
+  var aff={};
+  ["viren","silas","nova","noir"].forEach(function(id){
+    var v=save.members&&save.members[id]?Number(save.members[id].affinity):0;
+    aff[id]=isFinite(v)?v:0;
+  });
+  var affs=[aff.viren,aff.silas,aff.nova,aff.noir];
+  var gacha=save.gacha||{},cards=gacha.cards||{};
+  var ssrExtra={"sr-nova-hanfu-bunny":1,"sr-viren-hanfu-maple":1};
+  var stats={
+    unlocked:clamp(story.unlocked||1,1,8),completed:!!story.completed,
+    day:Math.max(1,Number(save.day)||1),
+    maxAff:Math.max.apply(null,affs),minAff:Math.min.apply(null,affs),
+    totalAff:affs.reduce(function(a,b){return a+b;},0),
+    cardStories:Array.isArray(gacha.storyClaims)?gacha.storyClaims.length:0,
+    ssrKinds:Object.keys(cards).filter(function(id){
+      return Number(cards[id])>0&&(id.indexOf("ssr-")===0||ssrExtra[id]);
+    }).length,
+    achievements:Array.isArray(save.achievements)?save.achievements.length:0,
+    festival:festivalUnlocked()
+  };
+  var met=duetMet();
+  var map={};
+  function add(key,title,sub,extra){
+    var item={title:title,sub:sub};
+    if(extra){if(extra.img)item.img=extra.img;if(extra.icon)item.icon=extra.icon;}
+    map[key]=item;
+  }
+  /* 主線章節 */
+  for(var n=2;n<=8;n++){
+    if(stats.unlocked>=n||stats.completed)
+      add("chapter:"+n,"新章節解鎖","主線第 "+n+" 章《"+CHAPTERS[n-1]+"》",{icon:"book"});
+  }
+  if(stats.completed)
+    add("story-completed","主線完成","《Ink the Stars》出道舞台——謝謝你陪他們走到這裡。",{icon:"sparkle"});
+  /* 歌曲（Velvet Eclipse／Shine Brighter 完成沉浸章時原本就有提示，不重複） */
+  var songs=[
+    ["lunar","《Lunar Code》",stats.completed||stats.unlocked>4||aff.silas>=40],
+    ["crown","《Silent Crown》",stats.completed||stats.unlocked>5||aff.noir>=40],
+    ["eclipse","《ECLIPSE》・陸燼 × 白予澈雙人歌",aff.viren>=60&&aff.silas>=60&&met.eclipse],
+    ["sunday-v1","《SUNDAY｜把今天留給自己》第一版・白予澈 × 夏曜安雙人歌",
+      aff.silas>=60&&aff.nova>=60&&met.sunday],
+    ["sunday-v2","《SUNDAY｜把今天留給自己》第二版・舞台版",
+      aff.silas>=80&&aff.nova>=80&&met.sunday],
+    ["checkmate-v1","《CHECKMATE》第一版・陸燼 × 沈律衡雙人歌",
+      aff.viren>=60&&aff.noir>=60&&met.checkmate],
+    ["checkmate-v2","《CHECKMATE》第二版・陸燼 × 沈律衡雙人歌",
+      aff.viren>=80&&aff.noir>=80&&met.checkmate],
+    ["orbit","《Orbit Line》",stats.completed||affs.every(function(v){return v>=40;})]
+  ];
+  songs.forEach(function(s){
+    if(s[2])add("song:"+s[0],"新歌解鎖",s[1]+"・到音樂庫就能播放了。",{icon:"note"});
+  });
+  /* 主界面背景 */
+  var storedId="";
+  try{storedId=window.localStorage.getItem(BG_KEY)||"";}catch(e){}
+  BGS.forEach(function(bg){
+    if(bgUnlocked(bg,stats,storedId))
+      add("bg:"+bg.id,"新背景解鎖","「"+bg.label+"」・回主頁點「換背景」就能換上。",{img:bg.src});
+  });
+  /* 應援群：主線推進到第 8 章出道舞台後成立 */
+  if(stats.completed||stats.unlocked>=8)
+    add("orbit-fanclub","ORBIT 應援群成立了","到聊天就能進去看看，星軌們在等你。",{icon:"users"});
+  return {name:(save.player&&save.player.name)||"",map:map};
+}
+
+/* ---------- 提示佇列：一次一張，點一下或等幾秒看下一張 ---------- */
+var toast=null,queue=[],showing=false,timer=null;
+function buildToast(){
+  if(toast)return toast;
+  toast=document.createElement("button");
+  toast.type="button";
+  toast.id="astra-unlock-toast";
+  toast.setAttribute("role","status");
+  toast.setAttribute("aria-live","polite");
+  toast.setAttribute("aria-label","解鎖提示，點一下關閉");
+  toast.addEventListener("click",function(){next();});
+  document.body.appendChild(toast);
+  return toast;
+}
+function showNext(){
+  if(showing||!queue.length)return;
+  showing=true;
+  var item=queue.shift();
+  var el=buildToast();
+  el.innerHTML=
+    (item.img?'<img class="ut-thumb" src="'+esc(item.img)+'" alt="">'
+             :'<span class="ut-ic">'+icon(item.icon||"sparkle")+"</span>")+
+    '<span class="ut-body"><span class="ut-title">'+esc(item.title)+"</span>"+
+    '<span class="ut-sub">'+esc(item.sub)+"</span></span>"+
+    (queue.length?'<span class="ut-more">還有 '+queue.length+" 個</span>":"");
+  el.classList.add("show");
+  window.clearTimeout(timer);
+  timer=window.setTimeout(next,4600);
+}
+function next(){
+  window.clearTimeout(timer);
+  showing=false;
+  if(toast)toast.classList.remove("show");
+  if(queue.length)window.setTimeout(showNext,180);
+}
+
+/* ---------- 盯存檔：跟上次比，多出來的就是新解鎖 ---------- */
+var seen=null,seenName=null;
+function poll(){
+  var cur;
+  try{cur=computeUnlocks();}catch(e){return;}
+  if(!seen||cur.name!==seenName){
+    /* 剛進遊戲或換了玩家／存檔：以目前狀態為基準，不跳舊的解鎖 */
+    seen=cur.map;seenName=cur.name;return;
+  }
+  var fresh=Object.keys(cur.map).filter(function(k){return !seen[k];});
+  seen=cur.map;
+  if(fresh.length>8)return; /* 雲端同步一次補齊很多解鎖，不洗版 */
+  fresh.forEach(function(k){queue.push(cur.map[k]);});
+  showNext();
+}
+poll();
+window.setInterval(poll,1000);
+window.addEventListener("storage",poll);
+})();
+</script>
 <script>
 (function(){
 "use strict";
