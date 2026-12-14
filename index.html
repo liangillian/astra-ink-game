@@ -1125,11 +1125,36 @@ function loadStore(){
 }
 var store=loadStore();
 function saveStore(){try{window.localStorage.setItem(storeKey(),JSON.stringify(store));}catch(e){}}
+/* 私人角色只能出現在與玩家的私人對話（dm-private）：
+   清掉舊存檔裡誤進任何群聊（工作群／大群／工作人員群／應援群）的私人角色訊息 */
+function purgePrivateFromGroups(){
+  if(!store||!store.convs)return;
+  var changed=false;
+  Object.keys(store.convs).forEach(function(id){
+    if(id==="dm-private")return;
+    var st=store.convs[id];
+    if(!st||!Array.isArray(st.msgs))return;
+    var unreadFrom=Math.max(0,st.msgs.length-(st.unread||0));
+    var removed=0,removedUnread=0;
+    st.msgs=st.msgs.filter(function(m,i){
+      var isPrivate=m&&(m.from==="privateCompanion"||m.privatePhoto!=null);
+      if(isPrivate){removed++;if(i>=unreadFrom)removedUnread++;}
+      return !isPrivate;
+    });
+    if(removed){
+      changed=true;
+      st.unread=Math.max(0,(st.unread||0)-removedUnread);
+    }
+  });
+  if(changed)saveStore();
+}
+purgePrivateFromGroups();
 function refreshPlayerStore(){
   var k=playerKey();
   if(k!==currentPlayerKey){
     currentPlayerKey=k;
     store=loadStore();
+    purgePrivateFromGroups();
     seed();
     updateNavBadge();
   }
@@ -1458,6 +1483,7 @@ function migrateLegacyPrivate(){
   saveStore();
 }
 function ensurePrivateCompanion(){
+  purgePrivateFromGroups();
   if(!canSeePrivate())return;
   migrateLegacyPrivate();
   if(store.privateSeeded)return;
@@ -3536,7 +3562,8 @@ function addFam(personId,n){
   checkFamMilestones(personId);
   return store.fam[personId];
 }
-/* 熟悉度高了會主動找你：每天最多一位，私聊或工作人員群出聲 */
+/* 熟悉度高了會主動找你：每天最多一位。私人角色只進私人對話，
+   絕不進任何群聊；沒有私聊的工作人員才在工作人員群出聲 */
 function maybeProactive(){
   if(!store.proactive)store.proactive={};
   var today=todayStr();
@@ -3546,6 +3573,10 @@ function maybeProactive(){
   }).sort(function(a,b){return famOf(b)-famOf(a);});
   if(!cands.length)return;
   var pid=cands[0];
+  var dmId=pid==="privateCompanion"?"dm-private":"dm-"+pid;
+  var hasDm=CONVS.some(function(c){return c.id===dmId;});
+  if(pid==="privateCompanion"&&!hasDm)return;
+  var convId=hasDm?dmId:"group-staff";
   store.proactive[pid]=today;store.proactiveDay=today;saveStore();
   var line;
   if(pid==="privateCompanion"){
@@ -3560,8 +3591,6 @@ function maybeProactive(){
   else line=pickFresh(
     ["欸，主動找你聊天，朋友不用客氣。今天忙嗎？","下班了沒？飲料我請，聊兩句。","想到你就來了，今天現場超順的。"],"proactive",pid);
   line=fill(line,pid);
-  var dmId="dm-"+pid,hasDm=CONVS.some(function(c){return c.id===dmId;});
-  var convId=hasDm?dmId:"group-staff";
   appendMsg(convId,{from:pid,text:line,ts:Date.now()});
   if(!(view==="conv"&&currentConv&&currentConv.id===convId)){
     var st=convState(convId);st.unread=(st.unread||0)+1;saveStore();updateNavBadge();
@@ -4349,6 +4378,8 @@ function renderMembers(){
   view="members";
 }
 function appendMsg(convId,m){
+  /* 私人角色只能出現在私人對話，任何群聊一律擋下 */
+  if(convId!=="dm-private"&&m&&(m.from==="privateCompanion"||m.privatePhoto!=null))return;
   var st=convState(convId);
   st.msgs.push(m);
   if(st.msgs.length>240)st.msgs=st.msgs.slice(-240);
@@ -4371,6 +4402,8 @@ function showTyping(personId){
   return div;
 }
 function replySequence(conv,replies,done){
+  if(conv.id!=="dm-private")
+    replies=replies.filter(function(r){return r.from!=="privateCompanion"&&r.privatePhoto==null;});
   busy=true;refreshInputState();
   var i=0;
   function next(){
