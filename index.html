@@ -13351,39 +13351,50 @@ div[role="dialog"][aria-label="背景音設定"]>p:first-child{color:#e9e2ff !im
 </script>
 <style id="astra-home-rename-shop">
 /* ===== 主頁改名：大卡「故事篇章」、小卡「想去哪裡」 =====
-   圖卡上的舊字用同色漸層蓋住，疊新名字，圖本身不裁不換。 */
+   圖卡上的舊字用同色漸層蓋住，疊新名字，圖本身不裁不換。
+   字體跟其他圖卡一樣：細宋體（400，不是粗體）、字級照圖卡原字比例，
+   用 cqw 跟著選單寬度縮放，跟烘在圖裡的字同比例放大縮小。 */
+#astra-main-home .mh-menu{container-type:inline-size}
 #astra-main-home .mh-rename{position:absolute;inset:0;display:flex;
   flex-direction:column;justify-content:center;align-items:flex-start;
-  text-align:left;pointer-events:none;color:#f7f5fc}
-#astra-main-home .mh-rename .mh-rn-en{letter-spacing:.42em;color:#b9b4cc;
-  font-size:clamp(.5rem,1.9vw,.68rem);line-height:1.2}
-#astra-main-home .mh-rename b{font-family:Georgia,"Songti TC","PMingLiU",
-  "Noto Serif TC",serif;font-weight:700;line-height:1.2;
-  text-shadow:0 3px 12px rgba(0,0,0,.8)}
-#astra-main-home .mh-rename small{color:#cfc9de;letter-spacing:.08em;line-height:1.35}
-#astra-main-home .mh-rename-main{padding-left:5.5%;
+  text-align:left;pointer-events:none;color:#f4f1fa;
+  font-family:"Songti TC","STSong","PMingLiU","MingLiU",
+    "Noto Serif TC",Georgia,serif;font-weight:400;
+  -webkit-font-smoothing:antialiased}
+#astra-main-home .mh-rename .mh-rn-en{letter-spacing:.42em;color:#c6c0d8;
+  font-size:.55rem;font-size:1.55cqw;line-height:1.2;font-weight:400}
+#astra-main-home .mh-rename b{font-family:inherit;font-weight:400;
+  line-height:1.2;text-shadow:0 2px 10px rgba(0,0,0,.75)}
+#astra-main-home .mh-rename small{color:#d5cfe4;letter-spacing:.1em;
+  line-height:1.35;font-weight:400}
+#astra-main-home .mh-rename-main{padding-left:7.5%;
   /* 舊字（MAIN STORY／主線故事／Chapter 01 那行）最右到約 48%：
      52% 以前全不透明蓋死，之後才淡出到唱片圖，舊字不透 */
   background:linear-gradient(180deg,rgba(96,84,140,.16),rgba(0,0,0,0) 46%,
       rgba(0,0,0,.34)),
     linear-gradient(90deg,#07060d 0%,#07060d 52%,rgba(7,6,13,.88) 60%,
       rgba(7,6,13,.42) 68%,rgba(7,6,13,0) 77%)}
-#astra-main-home .mh-rename-main b{font-size:clamp(1.3rem,5.6vw,2.05rem);
-  letter-spacing:.2em;margin:.1em 0 .08em}
-#astra-main-home .mh-rename-main small{font-size:clamp(.62rem,2.4vw,.82rem)}
-#astra-main-home .mh-rename-map{padding-left:9%;
+/* 大卡原字：標題約選單寬 5.8%、英文 1.6%、小字 1.85%（斜體，像 Chapter 那行） */
+#astra-main-home .mh-rename-main .mh-rn-en{font-size:.58rem;font-size:1.6cqw}
+#astra-main-home .mh-rename-main b{font-size:1.3rem;font-size:5.8cqw;
+  letter-spacing:.1em;margin:.32em 0 .3em;white-space:nowrap}
+#astra-main-home .mh-rename-main small{font-size:.66rem;font-size:1.85cqw;
+  font-style:italic;letter-spacing:.12em;white-space:nowrap}
+#astra-main-home .mh-rename-map{padding-left:10.5%;
   /* 舊字（書本圖示／STORY／故事篇章／主線・個人・特別篇）最右到約 63%：
      68% 以前全不透明蓋死，之後才淡出到書頁圖，舊字不透 */
   background:linear-gradient(180deg,rgba(96,84,140,.16),rgba(0,0,0,0) 46%,
       rgba(0,0,0,.34)),
     linear-gradient(90deg,#08070e 0%,#08070e 68%,rgba(8,7,14,.9) 80%,
       rgba(8,7,14,.48) 90%,rgba(8,7,14,0) 100%)}
-#astra-main-home .mh-rename-map svg{width:clamp(14px,4vw,22px);height:auto;
-  color:#e9e2f5;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}
-#astra-main-home .mh-rename-map .mh-rn-en{margin-top:.28em}
-#astra-main-home .mh-rename-map b{font-size:clamp(.92rem,4.2vw,1.55rem);
-  letter-spacing:.1em;margin:.08em 0 .06em;white-space:nowrap}
-#astra-main-home .mh-rename-map small{font-size:clamp(.58rem,2.2vw,.78rem);
+/* 小卡原字（私人訊息／珍藏回憶那排）：標題約選單寬 3.35%、
+   英文 1.55%、小字 1.75%，圖示約 5.6%，左邊距約卡寬一成 */
+#astra-main-home .mh-rename-map svg{width:18px;width:5.6cqw;height:auto;
+  color:#e9e2f5;filter:drop-shadow(0 2px 8px rgba(0,0,0,.7))}
+#astra-main-home .mh-rename-map .mh-rn-en{margin-top:1.1em}
+#astra-main-home .mh-rename-map b{font-size:.8rem;font-size:3.35cqw;
+  letter-spacing:.12em;margin:.38em 0 .32em;white-space:nowrap}
+#astra-main-home .mh-rename-map small{font-size:.62rem;font-size:1.75cqw;
   white-space:nowrap}
 
 /* ===== 商城縮小精緻：標題不斷行、水晶圖拿掉、說明拿掉、回到最上面換紫 ===== */
