@@ -13362,14 +13362,22 @@ div[role="dialog"][aria-label="背景音設定"]>p:first-child{color:#e9e2ff !im
   text-shadow:0 3px 12px rgba(0,0,0,.8)}
 #astra-main-home .mh-rename small{color:#cfc9de;letter-spacing:.08em;line-height:1.35}
 #astra-main-home .mh-rename-main{padding-left:5.5%;
-  background:linear-gradient(90deg,rgba(7,6,13,.97) 0%,rgba(7,6,13,.96) 40%,
-    rgba(7,6,13,.74) 52%,rgba(7,6,13,0) 68%)}
+  /* 舊字（MAIN STORY／主線故事／Chapter 01 那行）最右到約 48%：
+     52% 以前全不透明蓋死，之後才淡出到唱片圖，舊字不透 */
+  background:linear-gradient(180deg,rgba(96,84,140,.16),rgba(0,0,0,0) 46%,
+      rgba(0,0,0,.34)),
+    linear-gradient(90deg,#07060d 0%,#07060d 52%,rgba(7,6,13,.88) 60%,
+      rgba(7,6,13,.42) 68%,rgba(7,6,13,0) 77%)}
 #astra-main-home .mh-rename-main b{font-size:clamp(1.3rem,5.6vw,2.05rem);
   letter-spacing:.2em;margin:.1em 0 .08em}
 #astra-main-home .mh-rename-main small{font-size:clamp(.62rem,2.4vw,.82rem)}
 #astra-main-home .mh-rename-map{padding-left:9%;
-  background:linear-gradient(90deg,rgba(8,7,14,.97) 0%,rgba(8,7,14,.96) 66%,
-    rgba(8,7,14,.68) 84%,rgba(8,7,14,0) 100%)}
+  /* 舊字（書本圖示／STORY／故事篇章／主線・個人・特別篇）最右到約 63%：
+     68% 以前全不透明蓋死，之後才淡出到書頁圖，舊字不透 */
+  background:linear-gradient(180deg,rgba(96,84,140,.16),rgba(0,0,0,0) 46%,
+      rgba(0,0,0,.34)),
+    linear-gradient(90deg,#08070e 0%,#08070e 68%,rgba(8,7,14,.9) 80%,
+      rgba(8,7,14,.48) 90%,rgba(8,7,14,0) 100%)}
 #astra-main-home .mh-rename-map svg{width:clamp(14px,4vw,22px);height:auto;
   color:#e9e2f5;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}
 #astra-main-home .mh-rename-map .mh-rn-en{margin-top:.28em}
