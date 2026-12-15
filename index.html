@@ -6317,12 +6317,12 @@ var ICONS={
 };
 function icon(name,size){return '<svg width="'+(size||21)+'" height="'+(size||21)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>';}
 var CATS=[
-  {id:"home",label:"主線",icon:"book",direct:"主線"},
-  {id:"interact",label:"互動",icon:"heart",direct:"養成"},
-  {id:"chat",label:"聊天",icon:"chat",direct:"聊天"},
-  {id:"gacha",label:"抽卡",icon:"card",direct:"抽卡"},
-  {id:"missions",label:"任務",icon:"task",direct:"任務"},
-  {id:"collect",label:"收藏",icon:"disc",sub:"成員、專輯、公司和回憶都收在這裡。",items:[
+  {id:"home",label:"主線",en:"STORY",icon:"book",direct:"主線"},
+  {id:"interact",label:"互動",en:"INTERACT",icon:"heart",direct:"養成"},
+  {id:"chat",label:"聊天",en:"CHAT",icon:"chat",direct:"聊天"},
+  {id:"gacha",label:"抽卡",en:"GACHA",icon:"card",direct:"抽卡"},
+  {id:"missions",label:"任務",en:"MISSION",icon:"task",direct:"任務"},
+  {id:"collect",label:"收藏",en:"COLLECT",icon:"disc",sub:"成員、專輯、公司和回憶都收在這裡。",items:[
     {tab:"成員",icon:"users",desc:"陸燼、白予澈、夏曜安、沈律衡，還有其他團"},
     {tab:"專輯",icon:"disc",desc:"專輯介紹，音樂歌曲也在裡面"},
     {tab:"專輯",label:"公司",icon:"building",desc:"星蝕方舟娛樂・品牌理念・旗下四團",company:true},
@@ -6431,7 +6431,8 @@ function ensureNav(){
       btn.setAttribute("data-cat",cat.id);
       btn.setAttribute("aria-label",cat.direct?cat.label:cat.label+"分類，點開再選");
       if(!cat.direct)btn.setAttribute("aria-haspopup","dialog");
-      btn.innerHTML=icon(cat.icon)+cat.label+(cat.direct?"":'<span class="ly-caret" aria-hidden="true">▴</span>');
+      btn.innerHTML=icon(cat.icon)+'<span class="ly-zh">'+cat.label+'</span>'+
+        '<span class="ly-en" aria-hidden="true">'+(cat.en||"")+"</span>";
       btn.addEventListener("click",function(){
         if(cat.direct){
           closeSheet();
@@ -6836,8 +6837,10 @@ else init();
 (function(){
 "use strict";
 var SAVE_KEY="astra-ink-share-save-v1";
-var BG_KEY="astra-home-background-v1";
+var BG_KEY="astra-home-background-v2";
 var BACKGROUNDS=[
+  {id:"star-orbit",label:"星軌",src:"assets/group/ui-bg-star-orbit.jpg",
+   alt:"黑墨星空裡銀白星軌環繞中央星芒"},
   {id:"stage",label:"舞台",src:"assets/group/scene-stage.jpg",
    alt:"ASTRA:INK 紫色演唱會舞台：星雲大螢幕與燈海"},
   {id:"practice",label:"練習室",src:"assets/group/scene-practice.jpg",
@@ -6927,8 +6930,8 @@ function esc(s){
   });
 }
 function selectedBackground(){
-  var id="stage";
-  try{id=window.localStorage.getItem(BG_KEY)||"stage";}catch(e){}
+  var id="star-orbit";
+  try{id=window.localStorage.getItem(BG_KEY)||"star-orbit";}catch(e){}
   return BACKGROUNDS.filter(function(x){return x.id===id;})[0]||BACKGROUNDS[0];
 }
 var FESTIVAL_KEY="astra-home-bg-festival-v1";
@@ -7072,6 +7075,10 @@ function renderEvent(){
   root.querySelector(".mh-event").setAttribute("aria-label",
     (current?"目前活動":"即將到來的活動")+"《"+pool.label+"》"+pool.kind+" "+
     pool.windowLabel+"，點進限定卡池");
+  /* 活動圖上寫的是宿舍日常，橫幅下方標真實開放活動，點進去也是真實活動 */
+  var real=root.querySelector("[data-mh-event-real]");
+  if(real)real.textContent=(current?"目前活動：":"即將到來：")+
+    pool.kind+"《"+pool.label+"》"+pool.windowLabel;
 }
 function fmtNowTime(){
   var d=new Date();
@@ -7084,12 +7091,13 @@ function fmtNowTime(){
   }
 }
 var root=null,picker=null,refreshTimer=null;
-function entryHtml(id,iconName,en,label,sub){
-  return '<button type="button" class="mh-entry" data-mh="'+id+'">'+
-    '<span class="mh-badge" data-mh-badge="'+id+'" hidden></span>'+
-    '<span class="mh-ic">'+icon(iconName)+'</span>'+
-    '<span class="mh-en" aria-hidden="true">'+en+"</span><b>"+label+"</b>"+
-    '<span data-mh-sub="'+id+'">'+sub+"</span></button>";
+/* 主頁按鍵直接用傳來的長條圖，整張圖就是按鍵，不再用 CSS 仿。
+   私人訊息按鍵上疊真實未讀數，沒有未讀就不顯示紅點。 */
+function entryHtml(id,img,label,sub){
+  return '<button type="button" class="mh-entry mh-img-entry" data-mh="'+id+
+    '" aria-label="'+label+"，"+sub+'">'+
+    '<img class="mh-card-img" src="'+img+'" alt="">'+
+    '<span class="mh-badge" data-mh-badge="'+id+'" hidden></span></button>';
 }
 function build(){
   if(root)return root;
@@ -7105,60 +7113,43 @@ function build(){
         '<span class="mh-wordmark-sub">OFFICIAL FAN CLUB</span></div>'+
         '<div class="mh-top-actions">'+
           '<button type="button" class="mh-capsule mh-capsule-ink" data-mh="shop-ink" aria-label="星墨，點開商城星墨分頁">'+
-            icon("gem")+'<strong data-mh-ink></strong><span class="mh-plus" aria-hidden="true">+</span></button>'+
+            '<img class="cur-ic" src="assets/group/icon-star-ink.jpg" alt="">'+
+            '<strong data-mh-ink></strong><span class="mh-plus" aria-hidden="true">+</span></button>'+
           '<button type="button" class="mh-capsule mh-capsule-coin" data-mh="shop" aria-label="星幣，點開商城星幣分頁">'+
-            icon("coin")+'<strong data-mh-coin></strong><span class="mh-plus" aria-hidden="true">+</span></button>'+
+            '<img class="cur-ic" src="assets/group/icon-star-coin.jpg" alt="">'+
+            '<strong data-mh-coin></strong><span class="mh-plus" aria-hidden="true">+</span></button>'+
           '<button type="button" class="mh-icon-btn" data-mh="mailbox" aria-label="通知與郵箱">'+icon("bell")+
             '<span class="mh-dot-badge" data-mh-bell-badge hidden></span></button>'+
           '<button type="button" class="mh-icon-btn mh-gear" data-mh="settings" aria-label="我的設定" title="我的設定">'+icon("gear")+'</button>'+
         '</div></div>'+
       '<figure class="mh-hero"><div class="mh-hero-blur" aria-hidden="true"></div>'+
         '<img data-mh-hero src="assets/group/scene-concert-four-dz8bc1d5.webp" alt="陸燼、白予澈、夏曜安、沈律衡在星空舞台上演出">'+
-        '<button type="button" class="mh-bg-pill" data-mh="background" aria-label="換主頁背景">背景・<b data-mh-bg-label></b> 換 ›</button>'+
         '<figcaption><span class="mh-hero-side" aria-hidden="true">MUSIC — IDOL — STORY — INTERACTION</span>'+
         '<h1 class="mh-hero-title">ASTRA:INK</h1>'+
         '<p class="mh-hero-sub">OFFICIAL INTERACTIVE STORY</p></figcaption></figure>'+
-      '<section class="mh-members" data-mh-members aria-label="陸燼、白予澈、夏曜安、沈律衡的羈絆與狀態"></section>'+
-      '<section class="mh-player-strip" aria-label="你的人物資訊與存檔">'+
-        '<span class="mh-avatar" data-mh-avatar aria-hidden="true">✦</span>'+
-        '<span class="mh-player"><b data-mh-player></b><span data-mh-nickname></span></span>'+
-        '<span class="mh-progress" data-mh-progress></span>'+
-        '<span class="mh-ap-wrap"><small>行動點</small><strong data-mh-ap></strong>'+
-        '<span class="mh-ap" data-mh-ap-dots></span></span>'+
-        '<button type="button" class="mh-ink-more" data-mh="ink" aria-label="看星墨紀錄">星墨紀錄 ›</button>'+
-        '<span class="mh-now-time" data-mh-now-time></span>'+
-        '<span class="mh-bar mh-progress-track" aria-hidden="true"><i data-mh-progress-bar></i></span>'+
-      '</section>'+
-      '<nav class="mh-menu" aria-label="主界面入口">'+
-        '<button type="button" class="mh-mainstory" data-mh="story">'+
-          '<span class="mh-ms-en" aria-hidden="true">MAIN STORY</span>'+
-          '<span class="mh-ms-title">主線故事</span>'+
-          '<span class="mh-ms-sub" data-mh-sub="story"></span>'+
-          '<span class="mh-ms-arrow" aria-hidden="true">›</span></button>'+
-        '<div class="mh-six">'+
-          entryHtml("chat","msg","MESSAGES","私人訊息","私聊・團體聊天室")+
-          entryHtml("music","disc","MUSIC","音樂作品","專輯・單曲・小分隊")+
-          entryHtml("gacha","cards","EXCLUSIVE","限定卡池","角色卡・限定活動")+
-          entryHtml("story-chapters","book","STORY","故事篇章","主線・個人・特別篇")+
-          entryHtml("collect","gallery","COLLECTION","珍藏回憶","角色卡・CG・語音・劇情")+
-          entryHtml("missions","cal","SCHEDULE","行程通告","日常・活動・任務")+
-        '</div>'+
-        '<div class="mh-extra">'+
-          entryHtml("interact","heart","INTERACT","互動","陪他們日常")+
-          entryHtml("shop","bag","SHOP","商城","星墨・星幣・特價")+
-          entryHtml("mailbox","mail","INBOX","郵箱","寫信・回信有星墨")+
-        '</div></nav>'+
-      '<button type="button" class="mh-event" data-mh="gacha" aria-label="目前活動，點進限定卡池">'+
-        '<span class="mh-event-nowon" data-mh-event-nowon aria-hidden="true">NOW ON</span>'+
-        '<span class="mh-event-body">'+
-          '<span class="mh-event-faces" aria-hidden="true">'+
-            '<img src="assets/lujin/viren-main-crdmb4cf.jpg" alt=""><img src="assets/baiyuche/silas-main-mwdaab3k.jpg" alt="">'+
-            '<img src="assets/xiayaoan/nova-main-9sqs47n1.jpg" alt=""><img src="assets/shenluheng/noir-main-6xfn8j4j.jpg" alt=""></span>'+
-          '<span class="mh-event-text"><span class="mh-event-en" aria-hidden="true">EVENT</span>'+
-          '<span class="mh-event-title" data-mh-event-title></span>'+
-          '<span class="mh-event-sub" data-mh-event-sub></span></span>'+
-        '</span>'+
-        '<span class="mh-ms-arrow" aria-hidden="true">›</span></button>'+
+      '<section class="mh-members" data-mh-members aria-label="陸燼、白予澈、夏曜安、沈律衡的羈絆"></section>'+
+      '<nav class="mh-menu mh-menu-long" aria-label="主界面入口">'+
+        '<button type="button" class="mh-mainstory mh-img-btn" data-mh="story" aria-label="主線故事">'+
+          '<img class="mh-card-img" src="assets/group/ui-btn-main-story.jpg" alt="">'+
+          '<span class="mh-sr-only" data-mh-sub="story"></span></button>'+
+        entryHtml("chat","assets/group/ui-btn-messages.jpg","私人訊息","私聊・團體聊天室")+
+        entryHtml("music","assets/group/ui-btn-music.jpg","音樂作品","專輯・單曲・小分隊")+
+        entryHtml("gacha","assets/group/ui-btn-gacha.jpg","限定卡池","角色卡・限定活動")+
+        entryHtml("story-chapters","assets/group/ui-btn-story.jpg","故事篇章","主線・個人・特別篇")+
+        entryHtml("collect","assets/group/ui-btn-collection.jpg","珍藏回憶","角色卡・CG・語音・劇情")+
+        '<button type="button" class="mh-entry mh-img-entry mh-base-entry" data-mh="missions" '+
+          'aria-label="行程通告，日常・活動・任務">'+
+          '<img class="mh-card-img" src="assets/group/ui-btn-base.jpg" alt="">'+
+          '<span class="mh-base-text">'+icon("cal")+
+          '<span><b>行程通告</b><small>日常・活動・任務</small></span></span>'+
+          '<span class="mh-badge" data-mh-badge="missions" hidden></span></button>'+
+      '</nav>'+
+      '<button type="button" class="mh-event mh-img-btn" data-mh="gacha" aria-label="目前活動，點進限定卡池">'+
+        '<img class="mh-card-img" src="assets/group/ui-event.jpg" alt="">'+
+        '<span class="mh-sr-only" data-mh-event-nowon aria-hidden="true">NOW ON</span>'+
+        '<span class="mh-sr-only" data-mh-event-title></span>'+
+        '<span class="mh-sr-only" data-mh-event-sub></span></button>'+
+      '<p class="mh-event-real" data-mh-event-real></p>'+
     '</div>';
   document.body.appendChild(root);
 
@@ -7195,7 +7186,6 @@ function applyBackground(){
   /* 主視覺固定四人團體圖完整顯示；選的背景鋪在主頁底層，解鎖的背景還是看得到 */
   if(hero.getAttribute("src")!=="assets/group/scene-concert-four-dz8bc1d5.webp")
     hero.setAttribute("src","assets/group/scene-concert-four-dz8bc1d5.webp");
-  root.querySelector("[data-mh-bg-label]").textContent=bg.label;
 }
 function openPicker(){
   build();
@@ -7261,29 +7251,9 @@ function refresh(){
   if(!root||!root.classList.contains("open"))return;
   applyBackground();
   var save=readSave();
-  var player=save.player||{};
   var story=save.story||{};
   var chapter=clamp(story.chapter||1,1,8);
-  var unlocked=clamp(story.unlocked||1,1,8);
   var completed=!!story.completed;
-  var playerName=(player.name||"").trim();
-  root.querySelector("[data-mh-player]").textContent=playerName||"尚未取名";
-  root.querySelector("[data-mh-avatar]").textContent=playerName?playerName.charAt(0):"✦";
-  var nickname=(player.preferredNickname||"").trim();
-  root.querySelector("[data-mh-nickname]").textContent=
-    nickname&&nickname!==(player.name||"").trim()?"暱稱："+nickname:"";
-  root.querySelector("[data-mh-now-time]").textContent=fmtNowTime();
-  root.querySelector("[data-mh-progress]").textContent=completed
-    ?"第 "+(save.day||1)+" 天・主線已完成・已解鎖 8/8 章"
-    :"第 "+(save.day||1)+" 天・主線第 "+chapter+" 章《"+CHAPTERS[chapter-1]+"》・已解鎖 "+unlocked+"/8 章";
-  var pct=completed?100:Math.round(((unlocked-1)+((story.step||0)>0?.5:0))/8*100);
-  root.querySelector("[data-mh-progress-bar]").style.width=clamp(pct,4,100)+"%";
-  var apToday="";try{apToday=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}catch(e){}
-  var ap=!save.apDate||(apToday&&save.apDate!==apToday)?6:clamp(save.ap==null?6:save.ap,0,6);
-  root.querySelector("[data-mh-ap]").textContent="剩 "+ap+" 點";
-  root.querySelector("[data-mh-ap-dots]").innerHTML=[0,1,2,3,4,5].map(function(i){
-    return '<i class="'+(i<ap?"on":"")+'"></i>';
-  }).join("");
   var inkNow=Number(save.gacha&&save.gacha.starInk)||0;
   var coinNow=Number(save.gacha&&save.gacha.starCoins)||0;
   root.querySelector("[data-mh-ink]").textContent=fmtCapsule(inkNow);
@@ -7303,22 +7273,14 @@ function refresh(){
       " LV."+lv+"，親密度 "+Math.round(aff)+"，心情 "+Math.round(mood)+"，體力 "+Math.round(energy)+'">'+
       '<div class="mh-member-head"><b>'+esc(member.name)+'</b><span>LV.'+lv+"</span></div>"+
       '<div class="mh-heart-row"><span class="mh-heart" aria-hidden="true">'+icon("heart")+"</span>"+
-      '<span class="mh-heart-bar"><i style="width:'+pct+'%"></i></span><em>'+pct+"%</em></div>"+
-      '<div class="mh-member-meta"><span>心情 '+Math.round(mood)+'</span><span class="'+(energy<25?"sick":"")+'">'+
-      (energy<25?"生病・":"")+"體力 "+Math.round(energy)+"</span></div>"+
-      '<div class="mh-energy-bar"><i style="width:'+energy+'%"></i></div></div>';
+      '<span class="mh-heart-bar"><i style="width:'+pct+'%"></i></span><em>'+pct+"%</em></div></div>";
   }).join("");
   root.querySelector('[data-mh-sub="story"]').textContent=completed
     ?"主線已完成・重看章節"
     :"Chapter "+(chapter<10?"0"+chapter:chapter)+" — 《"+CHAPTERS[chapter-1]+"》"+
       ((story.step||0)>0||chapter>1?"・繼續":"・開始");
-  var mailBadge=root.querySelector('[data-mh-badge="mailbox"]');
-  var mailSub=root.querySelector('[data-mh-sub="mailbox"]');
-  if(mailBadge&&window.__astraMailboxUnread){
+  if(window.__astraMailboxUnread){
     var unread=window.__astraMailboxUnread();
-    mailBadge.textContent=unread>99?"99+":String(unread);
-    mailBadge.hidden=!unread;
-    if(mailSub)mailSub.textContent=unread?("有 "+unread+" 封未讀・點開看"):"寫信・回信有星墨";
     var bellBadge=root.querySelector("[data-mh-bell-badge]");
     if(bellBadge){
       bellBadge.textContent=unread>99?"99+":String(unread);
@@ -7393,6 +7355,10 @@ function route(id){
   }
   if(id==="settings")openSettings();
 }
+/* 主頁不再放玩家大卡與背景按鈕：背景切換、星墨紀錄改從設定進，
+   玩家資料（名字／天數／行動點）也在設定彈窗的存檔摘要裡。 */
+window.__astraOpenBackground=function(){showMain();openPicker();};
+window.__astraOpenInkRecord=function(){route("ink");};
 function ensureHomeNav(){
   var bar=document.querySelector('.ly-nav');
   if(!bar)return;
@@ -7417,7 +7383,9 @@ function ensureHomeNav(){
   if(navEl&&root){
     var navH=navEl.offsetHeight;
     if(navH>0){
-      root.style.bottom=navH+"px";
+      /* 主頁蓋滿全屏，舊頁面不從底部縫隙露出來；
+         底部導覽浮在主頁上面，內容下方留導覽高度的空位 */
+      root.style.bottom="0px";
       root.style.setProperty("--mh-nav-h",navH+"px");
     }
   }
@@ -8318,7 +8286,8 @@ function renderRead(){
 }
 function render(){
   build();
-  root.querySelector("[data-mb-balance]").textContent="星墨 "+fmtNum(balance());
+  root.querySelector("[data-mb-balance]").innerHTML=
+    '<img class="cur-ic" src="assets/group/icon-star-ink.jpg" alt="">星墨 '+fmtNum(balance());
   var body=root.querySelector("[data-mb-body]");
   body.innerHTML=view==="compose"?renderCompose():(view==="read"?renderRead():renderList());
   if(view==="compose")updateGainNote();
@@ -8523,7 +8492,8 @@ function openMailbox(){
     });
     if(arrived&&(view==="list"||view==="read"))render();
     var bal=root.querySelector("[data-mb-balance]");
-    if(bal)bal.textContent="星墨 "+fmtNum(balance());
+    if(bal){var balHtml='<img class="cur-ic" src="assets/group/icon-star-ink.jpg" alt="">星墨 '+fmtNum(balance());
+      if(bal.innerHTML!==balHtml)bal.innerHTML=balHtml;}
   },2000);
 }
 function closeMailbox(){
@@ -8578,7 +8548,7 @@ window.addEventListener("storage",function(e){
    成就、專屬暱稱、路線結局、沉浸章完成原本就有提示，這裡不重複跳。
    只讀存檔、不寫存檔；進遊戲時已經解鎖的不跳，換存檔／雲端同步一次補齊也不洗版。 */
 var SAVE_KEY="astra-ink-share-save-v1";
-var BG_KEY="astra-home-background-v1";
+var BG_KEY="astra-home-background-v2";
 var FESTIVAL_KEY="astra-home-bg-festival-v1";
 var CHAPTERS=["星蝕方舟的新人","練習室的星星","深夜錄音室","想法板上的四個人",
   "後台的皇冠","便利商店與天台","出道前夜","Ink the Stars"];
@@ -9278,13 +9248,18 @@ function saveText(){
   try{save=JSON.parse(window.localStorage.getItem(SAVE_KEY)||"null")||{};}catch(e){}
   var player=save.player||{},story=save.story||{};
   var name=(player.name||"").trim(),nick=(player.preferredNickname||"").trim();
-  if(!name)return "還沒取名字，取好名字就會開始存檔，進度自動保存。";
   var chapter=Math.max(1,Math.min(8,Number(story.chapter)||1));
+  var unlocked=Math.max(1,Math.min(8,Number(story.unlocked)||1));
+  var apToday="";try{apToday=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}catch(e){}
+  var ap=!save.apDate||(apToday&&save.apDate!==apToday)?6:
+    Math.max(0,Math.min(6,save.ap==null?6:Number(save.ap)||0));
+  var status="第 "+(Math.max(1,Number(save.day)||1))+" 天・行動點剩 "+ap+" 點・"+
+    (story.completed?"主線已完成・已解鎖 8/8 章":
+      "主線第 "+chapter+" 章《"+CHAPTERS[chapter-1]+"》・已解鎖 "+unlocked+"/8 章");
+  if(!name)return "還沒取名字，取好名字就會開始存檔，進度自動保存。\n"+status;
   var when=save.lastSavedAt?"已自動存檔":"";
   return "玩家「"+name+"」"+(nick&&nick!==name?"（希望被叫「"+nick+"」）":"")+
-    "・第 "+(Math.max(1,Number(save.day)||1))+" 天・"+
-    (story.completed?"主線已完成":"主線第 "+chapter+" 章《"+CHAPTERS[chapter-1]+"》")+
-    (when?"\n"+when:"");
+    "\n"+status+(when?"\n"+when:"");
 }
 
 function findMainButton(re){
@@ -9433,7 +9408,7 @@ function openSettingsOverlay(){
     root.setAttribute("aria-label","設定");
     root.innerHTML='<div class="as-card">'+
       '<button type="button" class="as-close" data-as="close" aria-label="關閉設定">✕</button>'+
-      '<h2>設定</h2><p class="as-sub">帳號、記事本、幫助中心、存檔、BUG 回報、名字暱稱與背景音都在這裡。</p>'+
+      '<h2>設定</h2><p class="as-sub">帳號、記事本、幫助中心、存檔、BUG 回報、名字暱稱、主頁背景與背景音都在這裡。</p>'+
       '<div class="astra-account-save"><b>你的存檔</b><span data-as-save></span>'+
       '<div class="aas-actions">'+
       '<button type="button" data-as="save">查看存檔狀態</button>'+
@@ -9451,6 +9426,10 @@ function openSettingsOverlay(){
       '<button type="button" class="as-btn" data-as="name" aria-expanded="false">名字與暱稱'+
       '<small>改你的名字、希望被叫的暱稱與專屬暱稱</small></button>'+
       '<div class="astra-name-slot" hidden></div>'+
+      '<button type="button" class="as-btn" data-as="background">主頁背景'+
+      '<small>換主頁場景，推主線與抽卡會解鎖新背景</small></button>'+
+      '<button type="button" class="as-btn" data-as="ink">星墨紀錄'+
+      '<small>看星墨餘額與逐筆紀錄</small></button>'+
       '<button type="button" class="as-btn" data-as="bgm">背景音'+
       '<small>開關背景音、換歌與歌單</small></button>'+
       '</div>';
@@ -9489,6 +9468,16 @@ function openSettingsOverlay(){
       }
       if(kind==="name"){
         toggleNameSlot(root.querySelector(".astra-name-slot"),btn);
+        return;
+      }
+      if(kind==="background"){
+        root.classList.remove("open");
+        if(window.__astraOpenBackground)window.__astraOpenBackground();
+        return;
+      }
+      if(kind==="ink"){
+        root.classList.remove("open");
+        if(window.__astraOpenInkRecord)window.__astraOpenInkRecord();
         return;
       }
       root.classList.remove("open");
@@ -10296,7 +10285,7 @@ function mgShopBar(){
   if(!bar){
     bar=document.createElement("div");
     bar.className="mg-coinbar";
-    bar.innerHTML='<span class="mg-coin">星幣 <b></b></span>'+
+    bar.innerHTML='<span class="mg-coin"><img class="cur-ic" src="assets/group/icon-star-coin.jpg" alt="">星幣 <b></b></span>'+
       '<p>小遊戲完成得越快，星幣越多。星幣在商城買東西送禮，星墨留著抽卡。</p>'+
       '<button type="button">商城</button>';
     bar.querySelector("button").addEventListener("click",function(){mgOpenShop("coin");});
@@ -10396,9 +10385,11 @@ function mgOpenShop(currency){
   var supplyIds=MG_SUPPLY.map(function(it){return it.id;});
 
   function priceHtml(curName,base,rate){
-    if(!rate)return '<span class="mg-price">'+curName+' '+base+'</span>';
+    var ic='<img class="cur-ic" src="assets/icon-star-'+
+      (curName==="星墨"?"ink":"coin")+'.webp" alt="">';
+    if(!rate)return '<span class="mg-price">'+ic+curName+' '+base+'</span>';
     var now=Math.max(1,Math.round(base*(1-rate)));
-    return '<span class="mg-price mg-price-sale">'+curName+' '+now+
+    return '<span class="mg-price mg-price-sale">'+ic+curName+' '+now+
       ' <s>'+curName+' '+base+'</s></span>';
   }
   function saleBadge(channel,rate){
@@ -10492,11 +10483,11 @@ function mgOpenShop(currency){
     '<h2 class="mg-shop-title">買東西，送給他們</h2></div>'+
     '<button type="button" class="mg-shop-close">關閉</button></div>'+
     '<p class="mg-shop-bal">'+
-    '<span class="mg-bal-row mg-bal-ink-row">星墨 <b class="mg-bal-ink"></b></span>'+
-    '<span class="mg-bal-row mg-bal-coin-row">星幣 <b class="mg-bal"></b></span></p>'+
+    '<span class="mg-bal-row mg-bal-ink-row"><img class="cur-ic" src="assets/group/icon-star-ink.jpg" alt="">星墨 <b class="mg-bal-ink"></b></span>'+
+    '<span class="mg-bal-row mg-bal-coin-row"><img class="cur-ic" src="assets/group/icon-star-coin.jpg" alt="">星幣 <b class="mg-bal"></b></span></p>'+
     '<div class="mg-shop-tabs" role="tablist" aria-label="商城分頁">'+
-    '<button type="button" role="tab" data-shop-tab="ink" aria-selected="false">星墨商城</button>'+
-    '<button type="button" role="tab" data-shop-tab="coin" aria-selected="true">星幣商城</button></div>'+
+    '<button type="button" role="tab" data-shop-tab="ink" aria-selected="false"><img class="cur-ic" src="assets/group/icon-star-ink.jpg" alt="">星墨商城</button>'+
+    '<button type="button" role="tab" data-shop-tab="coin" aria-selected="true"><img class="cur-ic" src="assets/group/icon-star-coin.jpg" alt="">星幣商城</button></div>'+
     '<div data-shop-page="ink" hidden>'+
     '<p class="mg-shop-note">這裡用星墨買補給與收藏，每天能買的次數比星幣多。禮物在星幣商城，用星幣送。</p>'+
     subTabs("ink")+'</div>'+
@@ -10644,6 +10635,7 @@ window.__astraOpenShop=mgOpenShop;
 function mgHomeCoin(){
   var home=document.getElementById("astra-main-home");
   if(!home)return;
+  if(home.querySelector("[data-mh-coin]"))return; /* 星幣膠囊已在主頁頂部，不再另外塞一顆 */
   var inkBtn=home.querySelector('button[aria-label^="星墨"]');
   if(!inkBtn)return;
   var btn=home.querySelector(".mg-home-coin");
@@ -11501,5 +11493,265 @@ body.mh-open .ly-nav button.ly-on:not([data-cat="main"])::after{display:none}
   #astra-main-home .mh-hero img{object-position:50% 0%}
 }
 </style>
+<style id="astra-home-reference-4">
+/* ===== 照第一張參考圖收緊主頁：一屏看完，不擠 =====
+   主視覺滿版到邊（無卡片邊框）、四人一列、主線橫幅緊接、
+   六宮格緊接主線、NOW ON 活動橫幅、底部導覽。
+   玩家資料與背景切換已移到設定彈窗，主頁不再放大卡。 */
+#astra-main-home::before,#astra-main-home::after{display:none}
+#astra-main-home .mh-wrap{--pad:.85rem;padding:0 var(--pad) .75rem;gap:0}
+#astra-main-home .mh-topbar{top:0;margin:0 calc(-1*var(--pad));
+  padding:.55rem var(--pad) .5rem;border-bottom:0;
+  background:linear-gradient(to bottom,rgba(7,6,12,.96),rgba(7,6,12,.88))}
+
+/* 主視覺：貼齊左右邊、無邊框無圓角無陰影，大字標疊在下方漸層 */
+#astra-main-home .mh-hero{margin:0 calc(-1*var(--pad));border:0;border-radius:0;
+  box-shadow:none;aspect-ratio:auto;height:clamp(11rem,25dvh,14rem);max-height:none;
+  background:#07060c}
+#astra-main-home .mh-hero-blur{display:none}
+#astra-main-home .mh-hero img{object-fit:cover;object-position:50% 22%}
+#astra-main-home .mh-hero figcaption{padding:2.2rem 1rem .6rem}
+#astra-main-home .mh-hero-side{left:.7rem;bottom:4.6rem;font-size:7.5px}
+#astra-main-home .mh-hero-title{font-size:clamp(1.9rem,8.5vw,3.4rem)}
+#astra-main-home .mh-hero-sub{margin-top:.3rem}
+
+/* 四人一列：只留名字、LV、愛心百分比進度條 */
+#astra-main-home .mh-members{margin-top:.5rem}
+#astra-main-home .mh-member{padding:0 .55rem;min-width:0;overflow:hidden}
+#astra-main-home .mh-member:first-child{padding-left:.1rem}
+#astra-main-home .mh-member:last-child{padding-right:.1rem}
+#astra-main-home .mh-member-head{gap:.2rem;min-width:0}
+#astra-main-home .mh-member-head b{font-size:14.5px;letter-spacing:.05em}
+#astra-main-home .mh-member-head span{font-size:9.5px;letter-spacing:.02em;flex:none}
+#astra-main-home .mh-heart-row{margin-top:.32rem;gap:.28rem;min-width:0}
+#astra-main-home .mh-heart svg{width:10px;height:10px}
+#astra-main-home .mh-heart-bar{flex:1;min-width:0}
+#astra-main-home .mh-heart-row em{font-size:10px;min-width:2.2em}
+
+/* 主線橫幅緊接四人列，六宮格緊接主線 */
+#astra-main-home .mh-menu{margin-top:.5rem}
+#astra-main-home .mh-mainstory{min-height:4.6rem;border-radius:.75rem;
+  padding:.65rem 3.4rem .65rem 1.05rem}
+#astra-main-home .mh-ms-en{font-size:8.5px}
+#astra-main-home .mh-ms-title{font-size:1.42rem;letter-spacing:.18em}
+#astra-main-home .mh-ms-sub{font-size:.82rem}
+#astra-main-home .mh-ms-arrow{right:.85rem;width:2.3rem;height:2.3rem;font-size:1.3rem}
+#astra-main-home .mh-six{gap:.5rem;margin-top:.45rem}
+#astra-main-home .mh-entry{min-height:5.1rem;border-radius:.75rem;
+  padding:.55rem .62rem .5rem}
+#astra-main-home .mh-entry .mh-ic svg{width:19px;height:19px}
+#astra-main-home .mh-entry .mh-en{margin-top:.32rem;font-size:7.5px;letter-spacing:.26em}
+#astra-main-home .mh-entry b{margin-top:.15rem;font-size:1.02rem;letter-spacing:.08em}
+#astra-main-home .mh-entry [data-mh-sub]{margin-top:.15rem;font-size:9.5px;line-height:1.35}
+
+/* NOW ON 活動橫幅緊接六宮格 */
+#astra-main-home .mh-event{margin-top:.45rem;border-radius:.75rem}
+#astra-main-home .mh-event-nowon{padding:.3rem 1.3rem .26rem .9rem;font-size:9.5px}
+#astra-main-home .mh-event-body{gap:.85rem;padding:.55rem 3.1rem .6rem .9rem}
+#astra-main-home .mh-event-faces img{width:2.1rem;height:2.75rem}
+#astra-main-home .mh-event-title{font-size:1.18rem;letter-spacing:.14em}
+#astra-main-home .mh-event-sub{font-size:.76rem}
+#astra-main-home .mh-event .mh-ms-arrow{right:.8rem}
+
+@media (max-width:430px){
+  #astra-main-home .mh-member{padding:0 .4rem}
+  #astra-main-home .mh-member:first-child{padding-left:.05rem}
+  #astra-main-home .mh-member:last-child{padding-right:.05rem}
+  #astra-main-home .mh-member-head b{font-size:13px}
+  #astra-main-home .mh-member-head span{font-size:9px}
+}
+@media (max-width:380px){
+  #astra-main-home .mh-wrap{--pad:.7rem}
+  #astra-main-home .mh-member{padding:0 .32rem}
+  #astra-main-home .mh-member-head b{font-size:12.5px;letter-spacing:.02em}
+  #astra-main-home .mh-member-head span{font-size:8.5px}
+  #astra-main-home .mh-heart-row em{font-size:9.5px;min-width:2em}
+  #astra-main-home .mh-entry{min-height:5.3rem;padding:.6rem .52rem .55rem}
+  #astra-main-home .mh-entry b{font-size:.96rem}
+  #astra-main-home .mh-ms-title{font-size:1.38rem}
+}
+@media (min-width:761px){
+  #astra-main-home .mh-wrap{--pad:1.6rem;padding-bottom:1.1rem}
+  #astra-main-home .mh-topbar{padding:.7rem var(--pad) .6rem}
+  #astra-main-home .mh-hero{height:clamp(17rem,38dvh,24rem)}
+  #astra-main-home .mh-hero img{object-position:50% 18%}
+  #astra-main-home .mh-hero-side{left:1rem;bottom:5.6rem}
+  #astra-main-home .mh-members{margin-top:.85rem}
+  #astra-main-home .mh-member-head b{font-size:17px}
+  #astra-main-home .mh-member-head span{font-size:11px}
+  #astra-main-home .mh-menu{margin-top:.8rem}
+  #astra-main-home .mh-mainstory{min-height:6.2rem;padding-left:1.5rem}
+  #astra-main-home .mh-ms-title{font-size:2rem}
+  #astra-main-home .mh-six{gap:.65rem;margin-top:.65rem}
+  #astra-main-home .mh-entry{min-height:6.9rem;padding:.9rem .95rem .85rem}
+  #astra-main-home .mh-entry .mh-ic svg{width:25px;height:25px}
+  #astra-main-home .mh-entry b{font-size:1.22rem}
+  #astra-main-home .mh-entry [data-mh-sub]{font-size:11px}
+  #astra-main-home .mh-event{margin-top:.65rem}
+  #astra-main-home .mh-event-faces img{width:3.4rem;height:4.1rem}
+  #astra-main-home .mh-event-title{font-size:1.55rem}
+}
+/* 矮手機：再收一點，盡量一屏看完 */
+@media (max-width:760px) and (max-height:700px){
+  #astra-main-home .mh-hero{height:clamp(10.5rem,26dvh,13rem)}
+  #astra-main-home .mh-hero-title{font-size:1.75rem}
+  #astra-main-home .mh-hero-side{bottom:4.1rem}
+  #astra-main-home .mh-mainstory{min-height:4.5rem}
+  #astra-main-home .mh-entry{min-height:5rem}
+  #astra-main-home .mh-event-faces img{width:2rem;height:2.6rem}
+}
+@media (prefers-reduced-motion:reduce){
+  #astra-main-home .mh-entry,#astra-main-home .mh-event{transition:none}
+}
+</style>
+<style id="astra-home-reference-5">
+/* ===== 主頁卡片改用切好的圖，整張圖就是按鍵 =====
+   圖片完整顯示、不裁切不變形（寬度 100%、高度照原比例）；
+   主線橫幅、六宮格兩列三欄、NOW ON 活動橫幅照參考圖排列。 */
+#astra-main-home .mh-sr-only{position:absolute;width:1px;height:1px;margin:-1px;
+  padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#astra-main-home .mh-hero{height:clamp(12rem,28dvh,16rem)}
+#astra-main-home .mh-mainstory,#astra-main-home .mh-entry[data-mh],
+#astra-main-home .mh-event{
+  display:block;width:100%;min-height:0;padding:0;border:0;border-radius:.75rem;
+  background:none;box-shadow:none;overflow:hidden;cursor:pointer}
+#astra-main-home .mh-card-img{display:block;width:100%;height:auto}
+#astra-main-home .mh-entry{position:relative}
+#astra-main-home .mh-mainstory:active,#astra-main-home .mh-entry:active,
+#astra-main-home .mh-event:active{filter:brightness(1.15)}
+@media (hover:hover){
+  #astra-main-home .mh-mainstory:hover,#astra-main-home .mh-entry:hover,
+  #astra-main-home .mh-event:hover{filter:brightness(1.08);transform:none}
+}
+/* 私人訊息：遮罩蓋住圖上烘焙的紅點，疊真實未讀數；無未讀不顯示 */
+#astra-main-home .mh-badge-cover{position:absolute;top:3%;right:3.5%;width:17%;
+  aspect-ratio:1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#37333f 52%,rgba(55,51,63,.88) 66%,rgba(55,51,63,0) 78%)}
+#astra-main-home .mh-entry[data-mh="chat"] .mh-badge{
+  top:15.5%;right:12%;transform:translate(50%,-50%);z-index:2;
+  min-width:1.45rem;height:1.45rem;padding:0 .3rem;line-height:1.45rem;font-size:.78rem}
+#astra-main-home .mh-entry[data-mh="missions"] .mh-badge{
+  top:.45rem;right:.45rem;z-index:2}
+/* 活動橫幅下方標真實開放活動（圖上文字與真實活動不同時以此為準） */
+#astra-main-home .mh-event-real{margin:.4rem .15rem 0;text-align:right;
+  font-size:.76rem;font-weight:700;letter-spacing:.05em;color:#b9b4cc}
+#astra-main-home .mh-event-real:empty{display:none}
+@media (min-width:761px){
+  /* 桌機卡片圖不放大到糊：選單與活動橫幅收在接近原圖寬度 */
+  #astra-main-home .mh-menu,#astra-main-home .mh-event,
+  #astra-main-home .mh-event-real{max-width:56rem;margin-left:auto;margin-right:auto}
+  #astra-main-home .mh-menu{margin-top:.8rem}
+  #astra-main-home .mh-event{margin-top:.65rem}
+  #astra-main-home .mh-entry{min-height:0;padding:0}
+}
+@media (max-width:760px) and (max-height:700px){
+  #astra-main-home .mh-hero{height:clamp(10.5rem,24dvh,13rem)}
+  #astra-main-home .mh-mainstory,#astra-main-home .mh-entry{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  #astra-main-home .mh-mainstory,#astra-main-home .mh-entry,
+  #astra-main-home .mh-event{transition:none}
+}
+</style>
+<style id="astra-home-reference-6">
+/* ===== 長條按鍵直向排列＋貨幣圖示＋舊主頁不露出 =====
+   六張長條圖整張顯示、不裁切不變形，一顆一列往下排；
+   行程通告保留先前圖卡（完整顯示、不放大到糊），
+   NOW ON 活動橫幅保留先前圖卡。 */
+#astra-main-home{bottom:0}
+#astra-main-home .mh-backdrop,#astra-main-home .mh-shade{bottom:0}
+#astra-main-home .mh-backdrop{background-size:cover;background-position:50% 32%;
+  filter:brightness(.66) saturate(.95)}
+#astra-main-home .mh-shade{background:linear-gradient(to bottom,
+  rgba(7,6,12,.40),rgba(7,6,12,.74) 52%,rgba(7,6,12,.93))}
+#astra-main-home .mh-wrap{padding-bottom:calc(var(--mh-nav-h,4.4rem) + 1rem)}
+/* 主頁開著時，舊頁面（日常等舊區塊）整體不顯示，只留新主頁與底部導覽 */
+body.mh-open main,body.mh-open header{display:none!important}
+body.mh-open nav[aria-label="主要分頁"]{position:relative;z-index:46;margin-top:auto}
+#astra-main-home .mh-menu-long{display:flex;flex-direction:column;gap:.55rem}
+#astra-main-home .mh-menu-long .mh-mainstory,
+#astra-main-home .mh-menu-long .mh-entry{
+  border-radius:clamp(.9rem,4.5vw,1.6rem);background:transparent}
+#astra-main-home .mh-menu-long .mh-base-entry{border-radius:999px}
+#astra-main-home .mh-base-text{position:absolute;inset:0;display:flex;
+  align-items:center;justify-content:center;gap:.8rem;color:#f4f2fa;
+  pointer-events:none;text-shadow:0 3px 14px rgba(0,0,0,.8)}
+#astra-main-home .mh-base-text svg{width:clamp(22px,6vw,30px);height:auto;flex:none;
+  filter:drop-shadow(0 3px 10px rgba(0,0,0,.7))}
+#astra-main-home .mh-base-text b{display:block;font-family:var(--mh-serif);
+  font-size:clamp(1.3rem,5.4vw,1.95rem);font-weight:700;line-height:1.15;
+  letter-spacing:.34em;text-indent:.34em;text-align:center}
+#astra-main-home .mh-base-text small{display:block;margin-top:.18rem;
+  font-size:clamp(.68rem,2.6vw,.82rem);letter-spacing:.24em;text-indent:.24em;
+  text-align:center;color:#c9c4de}
+/* 私人訊息真實未讀紅點疊在按鍵右上角；行程通告任務紅點同位置 */
+#astra-main-home .mh-menu-long .mh-entry[data-mh="chat"] .mh-badge,
+#astra-main-home .mh-menu-long .mh-entry[data-mh="missions"] .mh-badge{
+  top:.5rem;right:.6rem;transform:none;z-index:2;
+  min-width:1.55rem;height:1.55rem;padding:0 .35rem;line-height:1.55rem;
+  font-size:.85rem;font-weight:900;color:#fff;text-align:center;
+  border:2px solid rgba(7,6,12,.85);box-shadow:0 4px 14px rgba(229,72,77,.55)}
+/* 貨幣圖示：星墨墨水瓶、星幣銀幣，圓形顯示、白底不露 */
+.cur-ic{width:1.35rem;height:1.35rem;border-radius:50%;object-fit:cover;
+  flex:none;display:inline-block;vertical-align:-.34rem}
+#astra-main-home .mh-capsule .cur-ic{width:1.6rem;height:1.6rem;margin:-.22rem 0}
+.mg-bal-ink-row .cur-ic{width:1.65rem;height:1.65rem;vertical-align:-.45rem}
+.mg-bal-coin-row .cur-ic{width:1.35rem;height:1.35rem}
+.mg-shop-tabs button .cur-ic{width:1.3rem;height:1.3rem;margin-right:.38rem;vertical-align:-.36rem}
+.mg-price .cur-ic{width:1.1rem;height:1.1rem;margin-right:.28rem;vertical-align:-.24rem}
+.mg-coin .cur-ic{width:1.45rem;height:1.45rem;margin-right:.38rem;vertical-align:-.4rem}
+.mb-balance .cur-ic{width:1.45rem;height:1.45rem;margin-right:.38rem;vertical-align:-.4rem}
+@media (min-width:761px){
+  /* 桌機長條按鍵不放大到過大：選單與活動橫幅同寬置中 */
+  #astra-main-home .mh-menu,#astra-main-home .mh-event,
+  #astra-main-home .mh-event-real{max-width:46rem;margin-left:auto;margin-right:auto}
+  #astra-main-home .mh-menu-long{gap:.7rem}
+}
+@media (max-width:380px){
+  #astra-main-home .mh-capsule .cur-ic{width:1.4rem;height:1.4rem}
+}
+</style>
+<script>
+/* 貨幣顯示處換用星墨／星幣圖示：抽卡頁星墨餘額、星墨紀錄餘額標題。
+   這兩處在主程式畫面裡，出現時把圖示補上、拿掉原本的星號字元。 */
+(function(){
+"use strict";
+function decorate(){
+  Array.prototype.forEach.call(
+    document.querySelectorAll('button[aria-label^="星墨餘額"]'),function(btn){
+      if(btn.querySelector(".cur-ic"))return;
+      var img=document.createElement("img");
+      img.className="cur-ic";img.src="assets/group/icon-star-ink.jpg";img.alt="";
+      img.style.marginRight=".4rem";
+      btn.insertBefore(img,btn.firstChild);
+      var node=img.nextSibling;
+      if(node&&node.nodeType===3)node.nodeValue=node.nodeValue.replace(/^✦\s*/,"");
+    });
+  Array.prototype.forEach.call(document.querySelectorAll("p"),function(el){
+    if((el.textContent||"").trim()!=="✦ 目前星墨餘額")return;
+    if(el.querySelector(".cur-ic"))return;
+    el.textContent="";
+    var img=document.createElement("img");
+    img.className="cur-ic";img.src="assets/group/icon-star-ink.jpg";img.alt="";
+    img.style.marginRight=".45rem";
+    el.appendChild(img);
+    el.appendChild(document.createTextNode("目前星墨餘額"));
+  });
+}
+function init(){
+  decorate();
+  if(window.MutationObserver){
+    var queued=false;
+    new MutationObserver(function(){
+      if(queued)return;queued=true;
+      window.setTimeout(function(){queued=false;decorate();},120);
+    }).observe(document.body,{childList:true,subtree:true});
+  }
+  window.setInterval(decorate,2000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
+})();
+</script>
 </body>
 </html>
