@@ -173,6 +173,54 @@
       @media (prefers-reduced-motion: reduce) { .gacha-orb, .gacha-ring, .gacha-rays, .gacha-star, .gacha-flip { animation: none; } }
 
     </style>
+  <style id="astra-no-copy-style">
+      /* 禁止長按複製照片／選取文字（輸入欄位除外） */
+      html, body, body *:not(input):not(textarea):not(select):not([contenteditable="true"]):not([contenteditable=""]) {
+        -webkit-user-select: none !important;
+        user-select: none !important;
+        -webkit-touch-callout: none !important;
+      }
+      img, video, canvas, svg, picture {
+        -webkit-user-drag: none !important;
+        -webkit-touch-callout: none !important;
+      }
+      input, textarea, select, [contenteditable="true"], [contenteditable=""] {
+        -webkit-user-select: text !important;
+        user-select: text !important;
+        -webkit-touch-callout: default !important;
+      }
+    </style>
+    <script id="astra-no-copy">
+    (function () {
+      "use strict";
+      function editable(t) {
+        return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]'));
+      }
+      ["contextmenu", "selectstart", "dragstart", "copy", "cut"].forEach(function (type) {
+        document.addEventListener(type, function (e) {
+          if (editable(e.target)) return;
+          e.preventDefault();
+          e.stopPropagation();
+        }, true);
+      });
+      document.addEventListener("DOMContentLoaded", function () {
+        Array.prototype.forEach.call(document.querySelectorAll("img"), function (img) {
+          img.draggable = false;
+        });
+        if (window.MutationObserver) {
+          new MutationObserver(function (records) {
+            records.forEach(function (r) {
+              Array.prototype.forEach.call(r.addedNodes || [], function (n) {
+                if (!n || n.nodeType !== 1) return;
+                if (n.tagName === "IMG") n.draggable = false;
+                if (n.querySelectorAll) Array.prototype.forEach.call(n.querySelectorAll("img"), function (img) { img.draggable = false; });
+              });
+            });
+          }).observe(document.documentElement, { childList: true, subtree: true });
+        }
+      });
+    })();
+    </script>
   </head>
   <body>
     <div data-game-root></div>
