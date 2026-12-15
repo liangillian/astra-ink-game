@@ -7353,7 +7353,56 @@ function refresh(){
     badge.hidden=!value;
   });
 }
+/* 新玩家流程守門：先取名，再開場劇情，最後才進主頁。
+   主頁是外層全屏，之前一進來就 showMain 蓋住取名與開場，
+   新登入看起來就像直接進主頁。現在取名／開場還沒完成前不開主頁，
+   完成（看完或跳過）後才開；選了進主線就不把主頁蓋上去。 */
+var onboardingGateActive=false,onboardingCacheKey=null,onboardingCacheValue=false;
+function onboardingPending(){
+  if(document.querySelector(
+    '[role="dialog"][aria-label="演唱會開場序章：主人公視角"]'))return true;
+  var raw="",seen="",enabled="";
+  try{
+    raw=window.localStorage.getItem(SAVE_KEY)||"";
+    seen=window.localStorage.getItem("astra-opening-seen-v1")||"";
+    enabled=window.localStorage.getItem("astra-opening-enabled")||"";
+  }catch(e){}
+  var key=seen+"|"+enabled+"|"+raw;
+  if(key===onboardingCacheKey)return onboardingCacheValue;
+  var save={};
+  try{save=JSON.parse(raw||"null")||{};}catch(e){}
+  var name=save.player&&typeof save.player.name==="string"
+    ?save.player.name.trim():"";
+  var story=save.story||{};
+  var pending=!name||(enabled!=="0"&&seen!=="1"&&
+    !story.completed&&!(Number(story.chapter)>1)&&!(Number(story.step)>0));
+  onboardingCacheKey=key;
+  onboardingCacheValue=pending;
+  return pending;
+}
+function syncOnboardingGate(){
+  if(onboardingPending()){
+    if(!onboardingGateActive){
+      onboardingGateActive=true;
+      hideMain();
+      document.body.classList.add("astra-onboarding");
+    }
+    return;
+  }
+  if(!onboardingGateActive)return;
+  onboardingGateActive=false;
+  document.body.classList.remove("astra-onboarding");
+  window.setTimeout(function(){
+    if(onboardingPending())return;
+    var last=null;
+    try{last=JSON.parse(window.localStorage.getItem("astra-last-view-v1")||"null");}
+    catch(e){}
+    if(last&&["story","velvet","shine","route"].indexOf(last.view)>=0)return;
+    showMain();
+  },450);
+}
 function showMain(){
+  if(onboardingPending()){syncOnboardingGate();return;}
   build();
   root.classList.add("open");
   document.body.classList.add("mh-open");
@@ -7456,7 +7505,9 @@ function ensureHomeNav(){
 }
 function init(){
   build();
-  showMain();
+  if(onboardingPending())syncOnboardingGate();
+  else showMain();
+  window.setInterval(syncOnboardingGate,300);
   ensureHomeNav();
   document.addEventListener("click",function(e){
     var b=e.target&&e.target.closest?e.target.closest('.ly-nav button[data-cat]'):null;
@@ -12984,6 +13035,64 @@ body.mg-interact .mg-interact-root>header{background:linear-gradient(180deg,
 
 /* 任務頁最上面空白夾板拿掉，餘額卡直接置頂 */
 .pg-missions .pg-mission-hero{display:none}
+
+/* 新玩家流程：取名、開場劇情期間不露主頁、舊頁與底部導覽，
+   畫面只留取名彈窗／開場序章，完成後才進主頁 */
+body.astra-onboarding #astra-main-home,
+body.astra-onboarding main,
+body.astra-onboarding header,
+body.astra-onboarding nav[aria-label="主要分頁"],
+body.astra-onboarding #kb-hint{display:none!important}
+
+/* 任務頁整頁縮小一號：餘額卡、按鍵、字與間距一起降 */
+.pg-missions{padding:.55rem .85rem 1.4rem}
+.pg-missions .pg-balance{padding:.8rem .9rem;border-radius:.95rem}
+.pg-missions .pg-balance>div:first-child{padding-left:3.1rem;gap:.35rem}
+.pg-missions .pg-balance p{font-size:.78rem}
+.pg-missions .pg-balance p.font-display{font-size:1.95rem;line-height:1.05}
+.pg-missions .pg-balance details{margin-top:.5rem;padding:.45rem .7rem;border-radius:.75rem}
+.pg-missions .pg-balance details summary{font-size:.72rem}
+.pg-missions .pg-balance details p{font-size:.78rem;line-height:1.5}
+.pg-missions .pg-claimall{height:2.65rem;margin-top:.6rem;font-size:.92rem}
+.pg-missions [role="tablist"][aria-label="任務與星墨紀錄分頁"]{
+  margin-top:.6rem;gap:.45rem}
+.pg-missions [role="tablist"][aria-label="任務與星墨紀錄分頁"] button{
+  padding:.55rem .5rem;font-size:.9rem;line-height:1.3}
+.pg-missions [role="tablist"][aria-label="任務分類子選項"],
+.pg-missions [role="tablist"][aria-label="篩選星墨紀錄"]{
+  margin-top:.55rem;gap:.4rem}
+.pg-missions [role="tablist"][aria-label="任務分類子選項"] button,
+.pg-missions [role="tablist"][aria-label="篩選星墨紀錄"] button{
+  padding:.42rem .78rem;font-size:.82rem;line-height:1.3}
+.pg-missions section[aria-label$="任務"],
+.pg-missions section[aria-label="星墨紀錄"]{margin-top:1rem}
+.pg-missions section[aria-label$="任務"]>h2,
+.pg-missions section[aria-label="星墨紀錄"]>h2{font-size:1.05rem}
+.pg-missions section[aria-label$="任務"]>p,
+.pg-missions section[aria-label="星墨紀錄"]>p{font-size:.8rem;line-height:1.5}
+.pg-missions .pg-badge{width:1.9rem;height:1.9rem;vertical-align:-.55rem;
+  margin-right:.4rem}
+.pg-missions section[aria-label$="任務"]>div{margin-top:.55rem;gap:.55rem}
+.pg-missions article[aria-label^="任務《"]{padding:.7rem .8rem;border-radius:.9rem}
+.pg-missions article[aria-label^="任務《"] h3{font-size:.92rem;line-height:1.35}
+.pg-missions article[aria-label^="任務《"] h3 span{font-size:.8rem}
+.pg-missions article[aria-label^="任務《"] p{
+  font-size:.8rem;line-height:1.45}
+.pg-missions article[aria-label^="任務《"] button,
+.pg-missions article[aria-label^="任務《"]>div:first-child>span{
+  padding:.42rem .8rem;font-size:.82rem;line-height:1.3}
+.pg-missions article[aria-label^="任務《"] button[aria-label^="領取任務"]{
+  padding:.42rem .8rem}
+.pg-missions article[aria-label^="任務《"]>div:last-child{
+  margin-top:.55rem;gap:.45rem}
+.pg-missions article[aria-label^="任務《"] [role="progressbar"]{height:.45rem}
+.pg-missions article[aria-label^="任務《"]>div:last-child>span{font-size:.8rem}
+.pg-missions section[aria-label="星墨紀錄"]>div{
+  margin-top:.6rem;padding:.7rem .8rem;border-radius:.9rem}
+.pg-missions section[aria-label="星墨紀錄"] h3{font-size:.92rem}
+.pg-missions section[aria-label="星墨紀錄"] li{font-size:.82rem}
+.pg-missions section[aria-label="星墨紀錄"] li p,
+.pg-missions section[aria-label="星墨紀錄"] li span{font-size:.8rem}
 </style>
 </body>
 </html>
