@@ -6892,10 +6892,10 @@ var BACKGROUNDS=[
 var CHAPTERS=["星蝕方舟的新人","練習室的星星","深夜錄音室","想法板上的四個人",
   "後台的皇冠","便利商店與天台","出道前夜","Ink the Stars"];
 var MEMBERS=[
-  {id:"viren",name:"陸燼",color:"#ff6a2a"},
-  {id:"silas",name:"白予澈",color:"#c4a7ff"},
-  {id:"nova",name:"夏曜安",color:"#f5c04e"},
-  {id:"noir",name:"沈律衡",color:"#cbd5e1"}
+  {id:"viren",name:"陸燼",color:"#ff6a5e",img:"assets/lujin/viren-main-crdmb4cf.jpg"},
+  {id:"silas",name:"白予澈",color:"#c4a7ff",img:"assets/baiyuche/silas-main-mwdaab3k.jpg"},
+  {id:"nova",name:"夏曜安",color:"#f5c04e",img:"assets/xiayaoan/nova-main-9sqs47n1.jpg"},
+  {id:"noir",name:"沈律衡",color:"#a8c3ec",img:"assets/shenluheng/noir-main-6xfn8j4j.jpg"}
 ];
 var ICONS={
   book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
@@ -6908,7 +6908,14 @@ var ICONS={
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
-  bag:'<path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.8H8a1.8 1.8 0 0 1-1.8-1.8L5 8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/>'
+  bag:'<path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.8H8a1.8 1.8 0 0 1-1.8-1.8L5 8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/>',
+  bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/>',
+  gem:'<path d="M6 3h12l3.5 5.5L12 21 2.5 8.5z"/><path d="M2.5 8.5h19M12 21 8.5 8.5 12 3l3.5 5.5L12 21"/>',
+  coin:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.8 9.3c.6-.7 1.3-1 2.2-1 1.2 0 2 .7 2 1.6 0 2.3-4.2 1.3-4.2 3.4 0 .9.9 1.5 2.2 1.5.9 0 1.7-.4 2.2-1"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  gallery:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16.5 16 11.5 5 19"/>',
+  cards:'<rect x="7" y="4" width="13" height="17" rx="2" transform="rotate(6 13.5 12.5)"/><rect x="3.5" y="5.5" width="12" height="16" rx="2" transform="rotate(-7 9.5 13.5)"/><path d="M9.5 10l.8 1.8 1.9.2-1.4 1.3.4 1.9-1.7-1-1.7 1 .4-1.9-1.4-1.3 1.9-.2z"/>',
+  msg:'<path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>'
 };
 function icon(name){
   return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
@@ -7004,6 +7011,68 @@ function clamp(n,min,max){
   return Math.max(min,Math.min(max,n));
 }
 function fmtNumber(n){return Math.round(Number(n)||0).toLocaleString("en-US");}
+function fmtCapsule(n){
+  n=Math.round(Number(n)||0);
+  if(n>=1000000){
+    var w=Math.round(n/1000)/10;
+    return (w%1===0?String(Math.round(w)):String(w))+"萬";
+  }
+  return fmtNumber(n);
+}
+function taipeiParts(ts){
+  try{
+    var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",
+      year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",
+      hour12:false}).formatToParts(new Date(ts)),out={};
+    parts.forEach(function(part){out[part.type]=part.value;});
+    return out;
+  }catch(e){
+    var d=new Date(ts);
+    return {year:String(d.getFullYear()),month:String(d.getMonth()+1).padStart(2,"0"),
+      day:String(d.getDate()).padStart(2,"0"),hour:String(d.getHours()).padStart(2,"0"),
+      minute:String(d.getMinutes()).padStart(2,"0")};
+  }
+}
+/* 活動橫幅：照卡池真實開放日期，開放中的限定池優先，沒有就預告下一池 */
+var EVENT_POOLS=[
+  {start:"12-01",end:"12-26",label:"雪國星鈴夜",kind:"聖誕限定",windowLabel:"12/1–12/26",
+   img:"assets/group/group-cover-bfpk19na.jpg"},
+  {start:"12-27",end:"01-03",label:"零點星軌",kind:"跨年限定",windowLabel:"12/27–1/3",
+   img:"assets/group/group-night-city.jpg"},
+  {start:"02-01",end:"02-15",label:"緋紅星語",kind:"情人節限定",windowLabel:"2/1–2/15",
+   img:"assets/group/group-daily-rooftop-x3zf03fr.jpg"},
+  {start:"07-01",end:"08-31",label:"盛夏星浪",kind:"夏日限定",windowLabel:"7/1–8/31",
+   img:"assets/xiayaoan/nova-daily-04-beach-sunset-61f0cd7d.jpg"}
+];
+function renderEvent(){
+  var title=root.querySelector("[data-mh-event-title]");
+  if(!title)return;
+  var p=taipeiParts(Date.now()),md=p.month+"-"+p.day;
+  function open(pool){
+    return pool.start<=pool.end
+      ? md>=pool.start&&md<=pool.end
+      : md>=pool.start||md<=pool.end;
+  }
+  var current=null,next=null;
+  EVENT_POOLS.forEach(function(pool){
+    if(open(pool))current=pool;
+  });
+  if(!current){
+    var sorted=EVENT_POOLS.slice().sort(function(a,b){
+      var da=a.start>md?a.start:"99-"+a.start,db=b.start>md?b.start:"99-"+b.start;
+      return da<db?-1:1;
+    });
+    next=sorted[0];
+  }
+  var pool=current||next;
+  root.querySelector("[data-mh-event-nowon]").textContent=current?"NOW ON":"COMING SOON";
+  title.textContent=current?"全新活動進行中":"即將到來的活動";
+  root.querySelector("[data-mh-event-sub]").textContent=
+    "［"+pool.kind+"・《"+pool.label+"》"+pool.windowLabel+"］";
+  root.querySelector(".mh-event").setAttribute("aria-label",
+    (current?"目前活動":"即將到來的活動")+"《"+pool.label+"》"+pool.kind+" "+
+    pool.windowLabel+"，點進限定卡池");
+}
 function fmtNowTime(){
   var d=new Date();
   try{
@@ -7015,10 +7084,11 @@ function fmtNowTime(){
   }
 }
 var root=null,picker=null,refreshTimer=null;
-function entryHtml(id,iconName,label,sub,extraClass){
-  return '<button type="button" class="mh-entry '+(extraClass||"")+'" data-mh="'+id+'">'+
+function entryHtml(id,iconName,en,label,sub){
+  return '<button type="button" class="mh-entry" data-mh="'+id+'">'+
     '<span class="mh-badge" data-mh-badge="'+id+'" hidden></span>'+
-    '<span class="mh-ic">'+icon(iconName)+"</span><b>"+label+"</b>"+
+    '<span class="mh-ic">'+icon(iconName)+'</span>'+
+    '<span class="mh-en" aria-hidden="true">'+en+"</span><b>"+label+"</b>"+
     '<span data-mh-sub="'+id+'">'+sub+"</span></button>";
 }
 function build(){
@@ -7030,43 +7100,66 @@ function build(){
   root.innerHTML=
     '<div class="mh-backdrop" data-mh-backdrop></div><div class="mh-shade"></div>'+
     '<div class="mh-wrap">'+
-      '<section class="mh-card" aria-label="你的人物資訊與存檔">'+
-        '<div class="mh-card-head"><span class="mh-avatar" data-mh-avatar aria-hidden="true">✦</span>'+
-        '<div class="mh-player"><b data-mh-player></b><span data-mh-nickname></span></div>'+
-        '<span class="mh-now-time" data-mh-now-time></span></div>'+
-        '<div class="mh-progress" data-mh-progress></div>'+
-        '<div class="mh-bar" aria-hidden="true"><i data-mh-progress-bar></i></div>'+
-        '<div class="mh-status">'+
-          '<div class="mh-stat"><small>行動點</small><strong data-mh-ap></strong><div class="mh-ap" data-mh-ap-dots></div></div>'+
-          '<div class="mh-stat mh-ink-row">'+
-          '<button type="button" class="mh-stat mh-ink-btn" data-mh="shop-ink" aria-label="星墨，點開商城星墨分頁"><small>星墨</small><strong data-mh-ink></strong><span class="mh-plus" aria-hidden="true">+</span></button>'+
-          '<button type="button" class="mh-ink-more" data-mh="ink" aria-label="看星墨紀錄">紀錄 ›</button></div>'+
-        '</div>'+
-        '<div class="mh-energy-grid" data-mh-energy></div>'+
+      '<div class="mh-topbar">'+
+        '<div class="mh-wordmark"><span class="mh-wordmark-main">ASTRA:INK</span>'+
+        '<span class="mh-wordmark-sub">OFFICIAL FAN CLUB</span></div>'+
+        '<div class="mh-top-actions">'+
+          '<button type="button" class="mh-capsule mh-capsule-ink" data-mh="shop-ink" aria-label="星墨，點開商城星墨分頁">'+
+            icon("gem")+'<strong data-mh-ink></strong><span class="mh-plus" aria-hidden="true">+</span></button>'+
+          '<button type="button" class="mh-capsule mh-capsule-coin" data-mh="shop" aria-label="星幣，點開商城星幣分頁">'+
+            icon("coin")+'<strong data-mh-coin></strong><span class="mh-plus" aria-hidden="true">+</span></button>'+
+          '<button type="button" class="mh-icon-btn" data-mh="mailbox" aria-label="通知與郵箱">'+icon("bell")+
+            '<span class="mh-dot-badge" data-mh-bell-badge hidden></span></button>'+
+          '<button type="button" class="mh-icon-btn mh-gear" data-mh="settings" aria-label="我的設定" title="我的設定">'+icon("gear")+'</button>'+
+        '</div></div>'+
+      '<figure class="mh-hero"><div class="mh-hero-blur" aria-hidden="true"></div>'+
+        '<img data-mh-hero src="assets/group/scene-concert-four-dz8bc1d5.webp" alt="陸燼、白予澈、夏曜安、沈律衡在星空舞台上演出">'+
+        '<button type="button" class="mh-bg-pill" data-mh="background" aria-label="換主頁背景">背景・<b data-mh-bg-label></b> 換 ›</button>'+
+        '<figcaption><span class="mh-hero-side" aria-hidden="true">MUSIC — IDOL — STORY — INTERACTION</span>'+
+        '<h1 class="mh-hero-title">ASTRA:INK</h1>'+
+        '<p class="mh-hero-sub">OFFICIAL INTERACTIVE STORY</p></figcaption></figure>'+
+      '<section class="mh-members" data-mh-members aria-label="陸燼、白予澈、夏曜安、沈律衡的羈絆與狀態"></section>'+
+      '<section class="mh-player-strip" aria-label="你的人物資訊與存檔">'+
+        '<span class="mh-avatar" data-mh-avatar aria-hidden="true">✦</span>'+
+        '<span class="mh-player"><b data-mh-player></b><span data-mh-nickname></span></span>'+
+        '<span class="mh-progress" data-mh-progress></span>'+
+        '<span class="mh-ap-wrap"><small>行動點</small><strong data-mh-ap></strong>'+
+        '<span class="mh-ap" data-mh-ap-dots></span></span>'+
+        '<button type="button" class="mh-ink-more" data-mh="ink" aria-label="看星墨紀錄">星墨紀錄 ›</button>'+
+        '<span class="mh-now-time" data-mh-now-time></span>'+
+        '<span class="mh-bar mh-progress-track" aria-hidden="true"><i data-mh-progress-bar></i></span>'+
       '</section>'+
-      '<div class="mh-top"><div class="mh-titlebox">'+
-        '<p class="mh-kicker">星蝕方舟娛樂</p>'+
-        '<h1 class="mh-title">ASTRA<span>:INK</span></h1>'+
-        '<p class="mh-subtitle">星墨軌跡</p>'+
-        '<p class="mh-names">陸燼・白予澈・夏曜安・沈律衡</p>'+
-      '</div><button type="button" class="mh-gear" data-mh="settings" aria-label="我的設定" title="我的設定">'+icon("gear")+'</button></div>'+
-      '<div class="mh-layout">'+
-        '<figure class="mh-hero"><img data-mh-hero alt="">'+
-          '<figcaption><span>目前背景：<b data-mh-bg-label></b></span>'+
-          '<button type="button" data-mh="background">換一張 ›</button></figcaption></figure>'+
-        '<nav class="mh-menu" aria-label="主界面入口">'+
-        '<div class="mh-featured">'+
-          entryHtml("story","book","主線","繼續故事","primary")+
-          entryHtml("gacha","card","抽卡","星墨卡池")+
+      '<nav class="mh-menu" aria-label="主界面入口">'+
+        '<button type="button" class="mh-mainstory" data-mh="story">'+
+          '<span class="mh-ms-en" aria-hidden="true">MAIN STORY</span>'+
+          '<span class="mh-ms-title">主線故事</span>'+
+          '<span class="mh-ms-sub" data-mh-sub="story"></span>'+
+          '<span class="mh-ms-arrow" aria-hidden="true">›</span></button>'+
+        '<div class="mh-six">'+
+          entryHtml("chat","msg","MESSAGES","私人訊息","私聊・團體聊天室")+
+          entryHtml("music","disc","MUSIC","音樂作品","專輯・單曲・小分隊")+
+          entryHtml("gacha","cards","EXCLUSIVE","限定卡池","角色卡・限定活動")+
+          entryHtml("story-chapters","book","STORY","故事篇章","主線・個人・特別篇")+
+          entryHtml("collect","gallery","COLLECTION","珍藏回憶","角色卡・CG・語音・劇情")+
+          entryHtml("missions","cal","SCHEDULE","行程通告","日常・活動・任務")+
         '</div>'+
-        '<div class="mh-grid">'+
-          entryHtml("interact","heart","互動","陪他們日常")+
-          entryHtml("chat","chat","聊天","私聊・群組")+
-          entryHtml("collect","disc","收藏","成員・專輯・公司・回憶")+
-          entryHtml("missions","task","任務","日常・週・每月・活動")+
-          entryHtml("shop","bag","商城","星墨・星幣・每日特價")+
-          entryHtml("mailbox","mail","郵箱","寫信附星墨・回信有星墨")+
-        '</div></nav></div></div>';
+        '<div class="mh-extra">'+
+          entryHtml("interact","heart","INTERACT","互動","陪他們日常")+
+          entryHtml("shop","bag","SHOP","商城","星墨・星幣・特價")+
+          entryHtml("mailbox","mail","INBOX","郵箱","寫信・回信有星墨")+
+        '</div></nav>'+
+      '<button type="button" class="mh-event" data-mh="gacha" aria-label="目前活動，點進限定卡池">'+
+        '<span class="mh-event-nowon" data-mh-event-nowon aria-hidden="true">NOW ON</span>'+
+        '<span class="mh-event-body">'+
+          '<span class="mh-event-faces" aria-hidden="true">'+
+            '<img src="assets/lujin/viren-main-crdmb4cf.jpg" alt=""><img src="assets/baiyuche/silas-main-mwdaab3k.jpg" alt="">'+
+            '<img src="assets/xiayaoan/nova-main-9sqs47n1.jpg" alt=""><img src="assets/shenluheng/noir-main-6xfn8j4j.jpg" alt=""></span>'+
+          '<span class="mh-event-text"><span class="mh-event-en" aria-hidden="true">EVENT</span>'+
+          '<span class="mh-event-title" data-mh-event-title></span>'+
+          '<span class="mh-event-sub" data-mh-event-sub></span></span>'+
+        '</span>'+
+        '<span class="mh-ms-arrow" aria-hidden="true">›</span></button>'+
+    '</div>';
   document.body.appendChild(root);
 
   picker=document.createElement("div");
@@ -7099,8 +7192,9 @@ function applyBackground(){
   var backdrop=root.querySelector("[data-mh-backdrop]");
   var hero=root.querySelector("[data-mh-hero]");
   backdrop.style.backgroundImage='url("'+bg.src+'")';
-  if(hero.getAttribute("src")!==bg.src)hero.setAttribute("src",bg.src);
-  hero.alt=bg.alt;
+  /* 主視覺固定四人團體圖完整顯示；選的背景鋪在主頁底層，解鎖的背景還是看得到 */
+  if(hero.getAttribute("src")!=="assets/group/scene-concert-four-dz8bc1d5.webp")
+    hero.setAttribute("src","assets/group/scene-concert-four-dz8bc1d5.webp");
   root.querySelector("[data-mh-bg-label]").textContent=bg.label;
 }
 function openPicker(){
@@ -7190,26 +7284,48 @@ function refresh(){
   root.querySelector("[data-mh-ap-dots]").innerHTML=[0,1,2,3,4,5].map(function(i){
     return '<i class="'+(i<ap?"on":"")+'"></i>';
   }).join("");
-  root.querySelector("[data-mh-ink]").textContent=fmtNumber(save.gacha&&save.gacha.starInk);
-  var energies=MEMBERS.map(function(member){
-    var value=save.members&&save.members[member.id]?save.members[member.id].energy:0;
-    return {member:member,value:clamp(value,0,100)};
-  });
-  root.querySelector("[data-mh-energy]").innerHTML=energies.map(function(x){
-    return '<div class="mh-member"><span>'+esc(x.member.name)+(x.value<25?"・生病":"")+"<b>"+Math.round(x.value)+"</b></span>"+
-      '<div class="mh-bar"><i style="width:'+x.value+"%;background:"+x.member.color+'"></i></div></div>';
+  var inkNow=Number(save.gacha&&save.gacha.starInk)||0;
+  var coinNow=Number(save.gacha&&save.gacha.starCoins)||0;
+  root.querySelector("[data-mh-ink]").textContent=fmtCapsule(inkNow);
+  root.querySelector("[data-mh-coin]").textContent=fmtCapsule(coinNow);
+  root.querySelector(".mh-capsule-ink").setAttribute("aria-label",
+    "星墨 "+fmtNumber(inkNow)+"，點開商城星墨分頁");
+  root.querySelector(".mh-capsule-coin").setAttribute("aria-label",
+    "星幣 "+fmtNumber(coinNow)+"，點開商城星幣分頁");
+  root.querySelector("[data-mh-members]").innerHTML=MEMBERS.map(function(member){
+    var m=(save.members&&save.members[member.id])||{};
+    var aff=clamp(m.affinity,0,9999);
+    var lv=Math.floor(clamp(m.exp,0,999999)/50)+1;
+    var mood=clamp(m.mood==null?50:m.mood,0,100);
+    var energy=clamp(m.energy==null?100:m.energy,0,100);
+    var pct=Math.round(clamp(aff,0,100));
+    return '<div class="mh-member" style="--mc:'+member.color+'" aria-label="'+esc(member.name)+
+      " LV."+lv+"，親密度 "+Math.round(aff)+"，心情 "+Math.round(mood)+"，體力 "+Math.round(energy)+'">'+
+      '<div class="mh-member-head"><b>'+esc(member.name)+'</b><span>LV.'+lv+"</span></div>"+
+      '<div class="mh-heart-row"><span class="mh-heart" aria-hidden="true">'+icon("heart")+"</span>"+
+      '<span class="mh-heart-bar"><i style="width:'+pct+'%"></i></span><em>'+pct+"%</em></div>"+
+      '<div class="mh-member-meta"><span>心情 '+Math.round(mood)+'</span><span class="'+(energy<25?"sick":"")+'">'+
+      (energy<25?"生病・":"")+"體力 "+Math.round(energy)+"</span></div>"+
+      '<div class="mh-energy-bar"><i style="width:'+energy+'%"></i></div></div>';
   }).join("");
   root.querySelector('[data-mh-sub="story"]').textContent=completed
-    ?"主線已完成"
-    :((story.step||0)>0||chapter>1?"繼續第 "+chapter+" 章":"開始第一章");
+    ?"主線已完成・重看章節"
+    :"Chapter "+(chapter<10?"0"+chapter:chapter)+" — 《"+CHAPTERS[chapter-1]+"》"+
+      ((story.step||0)>0||chapter>1?"・繼續":"・開始");
   var mailBadge=root.querySelector('[data-mh-badge="mailbox"]');
   var mailSub=root.querySelector('[data-mh-sub="mailbox"]');
   if(mailBadge&&window.__astraMailboxUnread){
     var unread=window.__astraMailboxUnread();
     mailBadge.textContent=unread>99?"99+":String(unread);
     mailBadge.hidden=!unread;
-    if(mailSub)mailSub.textContent=unread?("有 "+unread+" 封未讀・點開看"):"寫信附星墨・回信有星墨";
+    if(mailSub)mailSub.textContent=unread?("有 "+unread+" 封未讀・點開看"):"寫信・回信有星墨";
+    var bellBadge=root.querySelector("[data-mh-bell-badge]");
+    if(bellBadge){
+      bellBadge.textContent=unread>99?"99+":String(unread);
+      bellBadge.hidden=!unread;
+    }
   }
+  renderEvent();
   [["chat","聊天"],["missions","任務"]].forEach(function(pair){
     var badge=root.querySelector('[data-mh-badge="'+pair[0]+'"]');
     var value=badgeFor(pair[1]);
@@ -7251,7 +7367,8 @@ function openSettings(){
 }
 function route(id){
   if(id==="background"){openPicker();return;}
-  if(id==="story"){clickTab("主線");return;}
+  if(id==="story"||id==="story-chapters"){clickTab("主線");return;}
+  if(id==="music"){clickTab("音樂");return;}
   if(id==="interact"){clickTab("養成");return;}
   if(id==="chat"){clickTab("聊天");return;}
   if(id==="gacha"){clickTab("抽卡");return;}
@@ -7286,7 +7403,7 @@ function ensureHomeNav(){
     btn.type="button";
     btn.setAttribute("data-cat","main");
     btn.setAttribute("aria-label","主頁，回到主界面");
-    btn.innerHTML=icon("home")+"主頁";
+    btn.innerHTML=icon("home")+'<span class="ly-zh">主頁</span><span class="ly-en" aria-hidden="true">HOME</span>';
     btn.addEventListener("click",function(){
       var sheet=document.querySelector(".ly-sheet-wrap.open .ly-close");
       if(sheet)sheet.click();
@@ -7296,6 +7413,14 @@ function ensureHomeNav(){
   }
   /* 底部順序：主線、互動、聊天、主頁（正中間）、抽卡、任務、收藏（最右邊）。
      只搬按鈕位置，功能與存檔不動。 */
+  var navEl=document.querySelector('nav[aria-label="主要分頁"]');
+  if(navEl&&root){
+    var navH=navEl.offsetHeight;
+    if(navH>0){
+      root.style.bottom=navH+"px";
+      root.style.setProperty("--mh-nav-h",navH+"px");
+    }
+  }
   var collect=bar.querySelector('[data-cat="collect"]');
   if(collect&&collect!==bar.lastElementChild)bar.appendChild(collect);
   if(bar.children[3]!==btn){
@@ -7307,6 +7432,11 @@ function init(){
   build();
   showMain();
   ensureHomeNav();
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.ly-nav button[data-cat]'):null;
+    if(b&&b.getAttribute("data-cat")!=="main"&&root&&root.classList.contains("open"))hideMain();
+  },true);
+  window.addEventListener("resize",ensureHomeNav);
   if(window.MutationObserver){
     var queued=false;
     new MutationObserver(function(){
@@ -10946,5 +11076,430 @@ document.addEventListener("DOMContentLoaded",function(){
   }
 })();
 </script>
+
+<style>
+/* ===== 主頁照參考圖重做：黑墨底、銀白字、細線邊框、玻璃質感 =====
+   只改主頁與底部導覽外觀；存檔、數值、劇情、路由都不動。 */
+#astra-main-home{
+  --mh-silver:#eceaf4;--mh-dim:#a7a3b8;--mh-faint:#77728c;
+  --mh-line:rgba(214,209,232,.30);--mh-line-soft:rgba(214,209,232,.16);
+  --mh-glass:linear-gradient(180deg,rgba(38,35,54,.72),rgba(13,12,20,.88));
+  --mh-serif:Georgia,"Songti TC","PMingLiU","MingLiU","Noto Serif TC",serif;
+  bottom:4.4rem;background:#07060c;color:var(--mh-silver);
+}
+#astra-main-home::before{inset:8px 8px calc(var(--mh-nav-h,4.4rem) + 8px);
+  border-color:rgba(214,209,232,.22)}
+#astra-main-home::after{inset:13px 13px calc(var(--mh-nav-h,4.4rem) + 13px);
+  border-color:rgba(214,209,232,.10)}
+#astra-main-home .mh-backdrop{bottom:var(--mh-nav-h,4.4rem);
+  filter:blur(10px) brightness(.48) saturate(.85)}
+#astra-main-home .mh-shade{bottom:var(--mh-nav-h,4.4rem);
+  background:linear-gradient(to bottom,rgba(7,6,12,.38),rgba(7,6,12,.86) 52%,#07060c)}
+#astra-main-home .mh-wrap{--pad:.9rem;max-width:68rem;min-height:100%;
+  padding:.8rem var(--pad) 1.3rem;gap:0}
+
+/* ---- 頂部：字標＋星墨/星幣膠囊＋通知＋設定 ---- */
+#astra-main-home .mh-topbar{position:sticky;top:-.8rem;z-index:6;
+  display:flex;align-items:center;gap:.6rem;
+  margin:-.8rem calc(-1*var(--pad)) 0;padding:.85rem var(--pad) .65rem;
+  background:linear-gradient(to bottom,rgba(7,6,12,.94),rgba(7,6,12,.78));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--mh-line-soft)}
+#astra-main-home .mh-wordmark{flex:none;line-height:1.1;min-width:0}
+#astra-main-home .mh-wordmark-main{display:block;font-family:var(--mh-serif);font-style:italic;
+  font-size:1.08rem;letter-spacing:.06em;color:#f4f2fa;white-space:nowrap}
+#astra-main-home .mh-wordmark-sub{display:block;margin-top:.14rem;font-size:7.5px;
+  letter-spacing:.34em;color:var(--mh-dim);white-space:nowrap}
+#astra-main-home .mh-top-actions{margin-left:auto;display:flex;align-items:center;gap:.45rem;min-width:0}
+#astra-main-home .mh-capsule{display:flex;align-items:center;gap:.38rem;cursor:pointer;
+  border:1px solid var(--mh-line);border-radius:999px;color:var(--mh-silver);
+  background:var(--mh-glass);padding:.34rem .5rem .34rem .68rem;font:inherit;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 20px rgba(0,0,0,.4)}
+#astra-main-home .mh-capsule svg{width:15px;height:15px;flex:none}
+#astra-main-home .mh-capsule-ink svg{color:#a9bfff}
+#astra-main-home .mh-capsule-coin svg{color:#e8c476}
+#astra-main-home .mh-capsule strong{font-size:13px;font-weight:800;line-height:1;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+#astra-main-home .mh-capsule .mh-plus{width:.95rem;height:.95rem;font-size:.78rem;
+  border-color:var(--mh-line);color:var(--mh-silver);background:rgba(255,255,255,.07)}
+#astra-main-home .mh-icon-btn{position:relative;flex:none;width:2.25rem;height:2.25rem;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  border:1px solid var(--mh-line);border-radius:50%;color:var(--mh-silver);
+  background:var(--mh-glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+#astra-main-home .mh-icon-btn svg{width:18px;height:18px}
+#astra-main-home .mh-dot-badge{position:absolute;top:-.28rem;right:-.28rem;min-width:1.05rem;
+  height:1.05rem;padding:0 .26rem;border-radius:999px;background:#e5484d;color:#fff;
+  font-size:.66rem;font-weight:900;line-height:1.05rem;text-align:center;
+  box-shadow:0 4px 12px rgba(229,72,77,.5)}
+#astra-main-home .mh-dot-badge[hidden]{display:none}
+#astra-main-home .mh-capsule:active,#astra-main-home .mh-icon-btn:active{background:rgba(52,48,74,.9)}
+#astra-main-home button:focus-visible{outline:2px solid #d6d1e8;outline-offset:2px}
+
+/* ---- 四人主視覺：完整不裁臉，大字標疊在下方漸層 ---- */
+#astra-main-home .mh-hero{position:relative;margin:.75rem 0 0;flex:none;
+  aspect-ratio:16/10.4;max-height:27rem;border:1px solid var(--mh-line);border-radius:.9rem;
+  overflow:hidden;background:#0a0912;
+  box-shadow:inset 0 0 0 4px rgba(7,6,12,.5),inset 0 0 0 5px var(--mh-line-soft),
+    0 24px 54px rgba(0,0,0,.6)}
+#astra-main-home .mh-hero-blur{position:absolute;inset:-24px;
+  background:url("assets/group/scene-concert-four-dz8bc1d5.webp") 50% 30%/cover no-repeat;
+  filter:blur(20px) brightness(.5) saturate(.9)}
+#astra-main-home .mh-hero img{position:relative;width:100%;height:100%;display:block;
+  object-fit:contain;object-position:50% 26%}
+#astra-main-home .mh-bg-pill{position:absolute;top:.6rem;right:.6rem;z-index:2;cursor:pointer;
+  border:1px solid var(--mh-line);border-radius:999px;color:var(--mh-silver);
+  background:rgba(10,9,16,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  padding:.34rem .7rem;font:inherit;font-size:11px;font-weight:800;letter-spacing:.06em}
+#astra-main-home .mh-bg-pill b{color:#fff}
+#astra-main-home .mh-hero figcaption{position:absolute;left:0;right:0;bottom:0;z-index:1;
+  display:block;padding:2.6rem 1rem .75rem;text-align:center;border-top:0;
+  background:linear-gradient(to top,rgba(5,4,10,.94),rgba(5,4,10,.58) 55%,rgba(5,4,10,0))}
+#astra-main-home .mh-hero-side{position:absolute;left:.85rem;bottom:5.4rem;
+  writing-mode:vertical-rl;font-size:8px;letter-spacing:.38em;color:rgba(236,234,244,.72)}
+#astra-main-home .mh-hero-title{margin:0;font-family:var(--mh-serif);font-weight:500;
+  font-size:clamp(2.05rem,9vw,3.7rem);line-height:1.05;letter-spacing:.13em;text-indent:.13em;
+  background:linear-gradient(180deg,#ffffff,#d9d5ea 58%,#9d97b8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 22px rgba(0,0,0,.65))}
+#astra-main-home .mh-hero-sub{margin:.42rem 0 0;font-size:9px;letter-spacing:.52em;
+  text-indent:.52em;color:#cfcbdf}
+
+/* ---- 四人名字＋LV＋愛心進度 ---- */
+#astra-main-home .mh-members{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  margin-top:.9rem}
+#astra-main-home .mh-member{min-width:0;padding:0 .6rem;border-left:1px solid var(--mh-line-soft)}
+#astra-main-home .mh-member:first-child{border-left:0;padding-left:.15rem}
+#astra-main-home .mh-member:last-child{padding-right:.15rem}
+#astra-main-home .mh-member-head{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem}
+#astra-main-home .mh-member-head b{font-family:var(--mh-serif);font-size:15px;
+  letter-spacing:.1em;color:#f4f2fa;white-space:nowrap}
+#astra-main-home .mh-member-head span{font-size:10px;color:var(--mh-dim);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+#astra-main-home .mh-heart-row{display:flex;align-items:center;gap:.32rem;margin-top:.38rem}
+#astra-main-home .mh-heart{display:flex;flex:none;color:var(--mc)}
+#astra-main-home .mh-heart svg{width:11px;height:11px;fill:var(--mc);stroke:var(--mc)}
+#astra-main-home .mh-heart-bar{flex:1;min-width:0;height:4px;border-radius:999px;
+  background:rgba(255,255,255,.14);overflow:hidden}
+#astra-main-home .mh-heart-bar i{display:block;height:100%;border-radius:inherit;
+  background:linear-gradient(90deg,var(--mc),#fff3);background-color:var(--mc);
+  box-shadow:0 0 8px var(--mc)}
+#astra-main-home .mh-heart-row em{flex:none;font-style:normal;font-size:10px;color:var(--mh-dim);
+  font-variant-numeric:tabular-nums;min-width:1.5em;text-align:right}
+#astra-main-home .mh-member-meta{display:flex;justify-content:space-between;gap:.3rem;
+  margin-top:.32rem;font-size:9.5px;color:var(--mh-faint);white-space:nowrap}
+#astra-main-home .mh-member-meta .sick{color:#ff8a80;font-weight:900}
+#astra-main-home .mh-energy-bar{height:3px;margin-top:.26rem;border-radius:999px;
+  background:rgba(255,255,255,.10);overflow:hidden}
+#astra-main-home .mh-energy-bar i{display:block;height:100%;border-radius:inherit;
+  background:linear-gradient(90deg,#8f8aa8,#e8e6f0)}
+
+/* ---- 玩家資訊細條 ---- */
+#astra-main-home .mh-player-strip{display:flex;flex-wrap:wrap;align-items:center;
+  gap:.45rem .9rem;margin-top:.85rem;padding:.6rem .85rem;
+  border:1px solid var(--mh-line-soft);border-radius:.8rem;background:var(--mh-glass);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+#astra-main-home .mh-avatar{width:2.15rem;height:2.15rem;font-size:1rem;
+  border-color:var(--mh-line);background:radial-gradient(circle at 35% 30%,#3c3852,#14121f 72%);
+  color:#f4f2fa;box-shadow:0 0 0 2px rgba(7,6,12,.7),0 0 0 3px var(--mh-line-soft)}
+#astra-main-home .mh-player b{font-family:var(--mh-serif);font-size:1.02rem;letter-spacing:.06em}
+#astra-main-home .mh-player span{color:var(--mh-dim);font-size:.74rem}
+#astra-main-home .mh-progress{margin:0;color:#cfcbdf;font-size:.78rem;font-weight:700;
+  white-space:normal;overflow:visible;text-overflow:clip}
+#astra-main-home .mh-ap-wrap{display:flex;align-items:center;gap:.45rem}
+#astra-main-home .mh-ap-wrap small{color:var(--mh-dim);font-size:.72rem;font-weight:900;letter-spacing:.14em}
+#astra-main-home .mh-ap-wrap strong{font-size:.92rem;color:#f4f2fa;white-space:nowrap}
+#astra-main-home .mh-ap i.on{background:#e8c476;box-shadow:0 0 8px rgba(232,196,118,.6)}
+#astra-main-home .mh-ink-more{border:0;background:none;padding:.2rem 0;cursor:pointer;
+  font:inherit;color:#cfcbdf;font-size:.74rem;font-weight:900;letter-spacing:.08em}
+#astra-main-home .mh-now-time{margin-left:auto;color:var(--mh-faint);font-size:.72rem}
+#astra-main-home .mh-progress-track{flex-basis:100%;height:3px;margin:0;background:rgba(255,255,255,.10)}
+#astra-main-home .mh-progress-track i{background:linear-gradient(90deg,#8f7bd8,#e8e6f0);
+  box-shadow:0 0 8px rgba(190,180,240,.5)}
+
+/* ---- 主線故事大橫幅 ---- */
+#astra-main-home .mh-menu{margin-top:.8rem}
+#astra-main-home .mh-mainstory{position:relative;width:100%;min-height:6.4rem;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:center;gap:.16rem;text-align:left;
+  padding:1rem 3.6rem 1rem 1.15rem;border:1px solid var(--mh-line);border-radius:.9rem;
+  color:var(--mh-silver);font:inherit;overflow:hidden;
+  background:linear-gradient(90deg,rgba(7,6,12,.95) 26%,rgba(7,6,12,.62) 60%,rgba(7,6,12,.28)),
+    url("assets/group/group-night-city.jpg") 74% 30%/cover no-repeat #100e18;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 18px 40px rgba(0,0,0,.5)}
+#astra-main-home .mh-ms-en{font-size:9px;letter-spacing:.44em;color:var(--mh-dim)}
+#astra-main-home .mh-ms-title{font-family:var(--mh-serif);font-size:1.72rem;font-weight:700;
+  letter-spacing:.2em;line-height:1.2;color:#f7f5fc;text-shadow:0 4px 18px rgba(0,0,0,.7)}
+#astra-main-home .mh-ms-sub{font-family:var(--mh-serif);font-style:italic;
+  font-size:.86rem;color:#d8d3ea;letter-spacing:.04em}
+#astra-main-home .mh-ms-arrow{position:absolute;right:1rem;top:50%;transform:translateY(-50%);
+  width:2.45rem;height:2.45rem;border:1px solid var(--mh-line);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:1.45rem;line-height:1;
+  background:rgba(10,9,16,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+/* ---- 六宮格＋額外三格：圖示＋英文＋中文＋說明＋背景圖質感 ---- */
+#astra-main-home .mh-six,#astra-main-home .mh-extra{display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin-top:.55rem}
+#astra-main-home .mh-entry{position:relative;overflow:hidden;min-height:7.5rem;min-width:0;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+  text-align:left;padding:.78rem .72rem .7rem;border:1px solid var(--mh-line);
+  border-radius:.85rem;color:var(--mh-silver);cursor:pointer;font:inherit;outline:none;
+  background-color:#100e18;background-size:cover;background-position:80% 28%;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 30px rgba(0,0,0,.45);
+  transition:border-color .18s ease,transform .18s ease}
+#astra-main-home .mh-entry[data-mh="chat"]{background-image:
+  linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.66) 55%,rgba(9,8,15,.94)),
+  url("assets/group/scene-dorm-night.jpg")}
+#astra-main-home .mh-entry[data-mh="music"]{background-image:
+  linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.66) 55%,rgba(9,8,15,.94)),
+  url("assets/group/scene-meeting.jpg")}
+#astra-main-home .mh-entry[data-mh="gacha"]{background-image:
+  linear-gradient(180deg,rgba(9,8,15,.88),rgba(9,8,15,.62) 55%,rgba(9,8,15,.94)),
+  url("assets/group/group-cover-bfpk19na.jpg");background-position:82% 12%}
+#astra-main-home .mh-entry[data-mh="story-chapters"]{background-image:
+  linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.66) 55%,rgba(9,8,15,.94)),
+  url("assets/group/group-practice-room-v0q2z67f.jpg")}
+#astra-main-home .mh-entry[data-mh="collect"]{background-image:
+  linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.66) 55%,rgba(9,8,15,.94)),
+  url("assets/group/group-daily-hotpot-qg5crhpm.jpg")}
+#astra-main-home .mh-entry[data-mh="missions"]{background-image:
+  linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.66) 55%,rgba(9,8,15,.94)),
+  url("assets/group/scene-meeting-alt.jpg")}
+#astra-main-home .mh-entry[data-mh="interact"]{background-image:
+  linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.68) 55%,rgba(9,8,15,.94)),
+  url("assets/group/group-daily-rooftop-x3zf03fr.jpg")}
+#astra-main-home .mh-entry[data-mh="shop"]{background-image:
+  linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.68) 55%,rgba(9,8,15,.94)),
+  url("assets/group/group-daily-convenience-yhcg49kc.jpg")}
+#astra-main-home .mh-entry[data-mh="mailbox"]{background-image:
+  linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.68) 55%,rgba(9,8,15,.94)),
+  url("assets/group/scene-rooftop-four-mzns986b.webp")}
+#astra-main-home .mh-extra .mh-entry{min-height:5.9rem}
+#astra-main-home .mh-entry .mh-ic{width:auto;height:auto;border:0;border-radius:0;
+  background:none;box-shadow:none;color:#f0eef8;display:flex}
+#astra-main-home .mh-entry .mh-ic svg{width:23px;height:23px;stroke-width:1.55;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}
+#astra-main-home .mh-entry .mh-en{margin-top:.6rem;font-size:8px;letter-spacing:.3em;
+  color:#b9b4cc;line-height:1.2}
+#astra-main-home .mh-entry b{margin-top:.2rem;font-family:var(--mh-serif);font-size:1.06rem;
+  font-weight:700;letter-spacing:.1em;line-height:1.25;color:#f7f5fc;white-space:nowrap;
+  text-shadow:0 3px 12px rgba(0,0,0,.75)}
+#astra-main-home .mh-entry [data-mh-sub]{margin-top:.28rem;font-size:10px;line-height:1.5;
+  color:#c6c1d8;letter-spacing:.04em;text-align:left}
+#astra-main-home .mh-badge{top:.5rem;right:.5rem;border-radius:999px;min-width:1.25rem;
+  background:linear-gradient(180deg,#f0565e,#c92f3a);box-shadow:0 4px 12px rgba(201,47,58,.5)}
+@media (hover:hover){
+  #astra-main-home .mh-entry:hover,#astra-main-home .mh-mainstory:hover{
+    border-color:rgba(236,234,244,.6);transform:translateY(-1px)}
+}
+#astra-main-home .mh-entry:active,#astra-main-home .mh-mainstory:active{filter:brightness(1.18)}
+.mh-picker{z-index:80}
+
+/* ---- 底部導覽：精緻圖示＋中文＋英文小字，主頁置中 ---- */
+nav[aria-label="主要分頁"]{
+  background:linear-gradient(180deg,rgba(24,22,38,.97),rgba(8,7,13,.99))!important;
+  border-top:1px solid rgba(214,209,232,.30)!important;
+  box-shadow:0 -1px 0 rgba(7,6,12,.9),0 -14px 34px rgba(0,0,0,.55);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.ly-nav button{position:relative;padding:.52rem 0 .46rem;gap:1px;color:#9d99b0;
+  font-size:12px;font-weight:800;letter-spacing:.16em;text-indent:.16em;line-height:1.15}
+.ly-nav button svg{width:21px;height:21px;stroke-width:1.55}
+.ly-nav .ly-zh{line-height:1.15}
+.ly-nav .ly-en{font-size:7.5px;font-weight:700;letter-spacing:.26em;text-indent:.26em;
+  color:#6f6a86;line-height:1.1}
+.ly-nav button.ly-on{color:#f4f2fa;background:none;box-shadow:none}
+.ly-nav button.ly-on .ly-en{color:#c9c4de}
+.ly-nav button.ly-on::after{content:"";width:5px;height:5px;margin-top:2px;
+  background:#eceaf4;transform:rotate(45deg);box-shadow:0 0 8px rgba(236,234,244,.85)}
+body .ly-nav button[data-cat="main"],body.mh-open .ly-nav button[data-cat="main"]{
+  justify-self:stretch;align-self:stretch;width:auto;height:auto;
+  margin:0;padding:.52rem 0 .46rem;gap:1px;border:0;border-radius:0;
+  background:none;box-shadow:none;color:#9d99b0;font-size:12px;font-weight:800}
+.ly-nav button[data-cat="main"] svg{width:21px;height:21px;stroke-width:1.7}
+body.mh-open .ly-nav button[data-cat="main"]{color:#ffffff;
+  background:linear-gradient(180deg,rgba(236,234,244,.20),rgba(236,234,244,0) 80%)}
+body.mh-open .ly-nav button[data-cat="main"] .ly-en{color:#d8d3ea}
+body.mh-open .ly-nav button[data-cat="main"]::before{content:"";position:absolute;
+  top:-1px;left:16%;right:16%;height:2px;
+  background:linear-gradient(90deg,transparent,#eceaf4,transparent)}
+body.mh-open .ly-nav button[data-cat="main"]::after{display:block}
+body.mh-open .ly-nav button.ly-on:not([data-cat="main"]){color:#9d99b0}
+body.mh-open .ly-nav button.ly-on:not([data-cat="main"]) .ly-en{color:#6f6a86}
+body.mh-open .ly-nav button.ly-on:not([data-cat="main"])::after{display:none}
+.ly-nav .ly-badge{top:.32rem;right:calc(50% - 25px)}
+
+/* ---- 寬螢幕 ---- */
+@media (min-width:761px){
+  #astra-main-home .mh-wrap{--pad:1.6rem;padding-top:1rem}
+  #astra-main-home .mh-topbar{top:-1rem;margin-top:-1rem;padding-top:1.05rem}
+  #astra-main-home .mh-wordmark-main{font-size:1.32rem}
+  #astra-main-home .mh-hero{aspect-ratio:16/8.4}
+  #astra-main-home .mh-hero-side{bottom:6.4rem}
+  #astra-main-home .mh-member-head b{font-size:17px}
+  #astra-main-home .mh-mainstory{min-height:7.6rem;padding-left:1.5rem}
+  #astra-main-home .mh-ms-title{font-size:2.1rem}
+  #astra-main-home .mh-entry{min-height:8.8rem;padding:1rem .95rem .9rem}
+  #astra-main-home .mh-extra .mh-entry{min-height:6.8rem}
+  #astra-main-home .mh-entry b{font-size:1.28rem}
+  #astra-main-home .mh-entry [data-mh-sub]{font-size:11.5px}
+  #astra-main-home .mh-entry .mh-en{font-size:9px}
+  #astra-main-home .mh-entry .mh-ic svg{width:27px;height:27px}
+}
+/* ---- 小手機 ---- */
+@media (max-width:380px){
+  #astra-main-home .mh-wrap{--pad:.7rem}
+  #astra-main-home .mh-wordmark-main{font-size:.94rem}
+  #astra-main-home .mh-wordmark-sub{display:none}
+  #astra-main-home .mh-top-actions{gap:.35rem}
+  #astra-main-home .mh-capsule{padding:.3rem .42rem .3rem .55rem;gap:.3rem}
+  #astra-main-home .mh-capsule strong{font-size:12px}
+  #astra-main-home .mh-icon-btn{width:2.05rem;height:2.05rem}
+  #astra-main-home .mh-hero-side{display:none}
+  #astra-main-home .mh-member{padding:0 .42rem}
+  #astra-main-home .mh-member-head b{font-size:13.5px}
+  #astra-main-home .mh-member-meta{font-size:9px}
+  #astra-main-home .mh-six,#astra-main-home .mh-extra{gap:.45rem}
+  #astra-main-home .mh-entry{min-height:7rem;padding:.65rem .55rem .6rem}
+  #astra-main-home .mh-entry b{font-size:.96rem}
+  #astra-main-home .mh-entry [data-mh-sub]{font-size:9.5px}
+  #astra-main-home .mh-ms-title{font-size:1.5rem}
+}
+@media (max-height:680px){
+  #astra-main-home .mh-hero{aspect-ratio:16/9}
+  #astra-main-home .mh-entry{min-height:6.6rem}
+  #astra-main-home .mh-extra .mh-entry{min-height:5.4rem}
+}
+@media (prefers-reduced-motion:reduce){
+  #astra-main-home .mh-entry{transition:none}
+  #astra-main-home .mh-entry:hover{transform:none}
+}
+</style>
+<style>
+/* ===== 第二張參考圖補充：四人小卡、動態/訊息預覽、活動橫幅 ===== */
+/* 頂欄在手機上收緊，齒輪永遠完整可見 */
+@media (max-width:520px){
+  #astra-main-home .mh-topbar{gap:.45rem}
+  #astra-main-home .mh-wordmark-main{font-size:.98rem}
+  #astra-main-home .mh-wordmark-sub{font-size:6.5px;letter-spacing:.26em}
+  #astra-main-home .mh-top-actions{gap:.35rem}
+  #astra-main-home .mh-capsule{gap:.3rem;padding:.3rem .42rem .3rem .55rem}
+  #astra-main-home .mh-capsule svg{width:13px;height:13px}
+  #astra-main-home .mh-capsule strong{font-size:12px}
+  #astra-main-home .mh-capsule .mh-plus{width:.85rem;height:.85rem;font-size:.72rem}
+  #astra-main-home .mh-icon-btn{width:2.05rem;height:2.05rem}
+  #astra-main-home .mh-icon-btn svg{width:16px;height:16px}
+}
+/* 桌機主視覺鋪滿寬度，臉不裁（裁的是下方身體與背景） */
+@media (min-width:761px){
+  #astra-main-home .mh-hero img{object-fit:cover;object-position:50% 20%}
+}
+/* 六宮格背景跟新標籤對齊 */
+#astra-main-home .mh-entry[data-mh="interact"]{background-image:
+  linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.66) 55%,rgba(9,8,15,.94)),
+  url("assets/group/scene-dorm-night.jpg")}
+#astra-main-home .mh-entry[data-mh="chat"]{background-image:
+  linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.68) 55%,rgba(9,8,15,.94)),
+  url("assets/group/group-daily-rooftop-x3zf03fr.jpg")}
+
+/* ---- 活動橫幅 ---- */
+#astra-main-home .mh-event{position:relative;width:100%;margin-top:.55rem;cursor:pointer;
+  display:flex;align-items:center;gap:1rem;text-align:left;
+  padding:.95rem 3.4rem .95rem 1.15rem;border:1px solid var(--mh-line);border-radius:.9rem;
+  color:var(--mh-silver);font:inherit;overflow:hidden;
+  background:linear-gradient(90deg,rgba(7,6,12,.94),rgba(16,14,26,.82) 55%,rgba(7,6,12,.6)),
+    url("assets/group/scene-concert-four-dz8bc1d5.webp") 82% 30%/cover no-repeat #100e18;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 18px 40px rgba(0,0,0,.5);
+  transition:border-color .18s ease,transform .18s ease}
+#astra-main-home .mh-event-left,#astra-main-home .mh-event-right{
+  display:flex;flex-direction:column;gap:.18rem;min-width:0}
+#astra-main-home .mh-event-en{font-size:8.5px;letter-spacing:.4em;color:var(--mh-dim)}
+#astra-main-home .mh-event-title{font-family:var(--mh-serif);font-size:1.28rem;font-weight:700;
+  letter-spacing:.14em;color:#f7f5fc;white-space:nowrap}
+#astra-main-home .mh-event-sub{font-size:.78rem;color:#cfcbdf;letter-spacing:.06em;white-space:nowrap}
+#astra-main-home .mh-event-img{flex:none;width:6.4rem;aspect-ratio:4/3;object-fit:cover;
+  object-position:50% 18%;border:3px solid rgba(240,238,248,.92);border-radius:.2rem;
+  transform:rotate(-4deg);box-shadow:0 14px 30px rgba(0,0,0,.6)}
+#astra-main-home .mh-event-name{font-family:var(--mh-serif);font-style:italic;font-size:1.3rem;
+  letter-spacing:.06em;color:#f7f5fc;white-space:nowrap}
+#astra-main-home .mh-event-note{font-size:.76rem;color:#cfcbdf;letter-spacing:.05em;white-space:nowrap}
+#astra-main-home .mh-event .mh-ms-arrow{right:.9rem}
+@media (hover:hover){
+  #astra-main-home .mh-event:hover{border-color:rgba(236,234,244,.6);transform:translateY(-1px)}
+}
+#astra-main-home .mh-event:active{filter:brightness(1.18)}
+@media (max-width:560px){
+  #astra-main-home .mh-event{gap:.7rem;padding:.85rem 3rem .85rem .95rem}
+  #astra-main-home .mh-event-img{display:none}
+  #astra-main-home .mh-event-title{font-size:1.08rem}
+  #astra-main-home .mh-event-name{font-size:1.08rem}
+  #astra-main-home .mh-event-right{margin-left:auto;text-align:right;align-items:flex-end}
+}
+@media (min-width:761px){
+  #astra-main-home .mh-event-title{font-size:1.55rem}
+  #astra-main-home .mh-event-name{font-size:1.6rem}
+  #astra-main-home .mh-event-img{width:8rem}
+  #astra-main-home .mh-feed-text{font-size:.9rem}
+}
+@media (prefers-reduced-motion:reduce){
+  #astra-main-home .mh-event{transition:none}
+  #astra-main-home .mh-event:hover{transform:none}
+}
+</style>
+<style>
+/* ===== 以第一張參考圖為準：四人一列＋NOW ON 活動橫幅 ===== */
+#astra-main-home .mh-members{gap:0}
+#astra-main-home .mh-member{border:0;border-left:1px solid var(--mh-line-soft);
+  border-radius:0;background:none;box-shadow:none;padding:0 .6rem}
+#astra-main-home .mh-member:first-child{border-left:0;padding-left:.15rem}
+#astra-main-home .mh-member:last-child{padding-right:.15rem}
+#astra-main-home .mh-member-head b{font-size:15px}
+#astra-main-home .mh-heart-row{margin-top:.4rem;gap:.32rem}
+#astra-main-home .mh-heart-bar{margin-top:0;height:4px}
+#astra-main-home .mh-heart-row em{font-size:10.5px;color:var(--mh-dim);
+  min-width:2.4em;text-align:right}
+@media (max-width:430px){
+  #astra-main-home .mh-member{padding:0 .45rem}
+  #astra-main-home .mh-member:first-child{padding-left:.1rem}
+  #astra-main-home .mh-member:last-child{padding-right:.1rem}
+  #astra-main-home .mh-member-head b{font-size:13.5px}
+}
+@media (min-width:761px){
+  #astra-main-home .mh-member-head b{font-size:17px}
+}
+
+/* NOW ON 活動橫幅 */
+#astra-main-home .mh-event{flex-direction:column;align-items:stretch;gap:0;
+  padding:0;overflow:hidden}
+#astra-main-home .mh-event-nowon{align-self:flex-start;
+  padding:.5rem 1.5rem .42rem 1.05rem;font-size:10px;font-weight:800;
+  letter-spacing:.42em;color:#e8e6f0;
+  background:linear-gradient(90deg,rgba(236,234,244,.14),rgba(236,234,244,.04));
+  border-bottom:1px solid var(--mh-line-soft);
+  clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+#astra-main-home .mh-event-body{display:flex;align-items:center;gap:1.1rem;
+  padding:.85rem 3.4rem 1rem 1.05rem;min-width:0}
+#astra-main-home .mh-event-faces{display:flex;flex:none}
+#astra-main-home .mh-event-faces img{width:3.1rem;height:3.7rem;object-fit:cover;
+  object-position:50% 14%;border:1px solid var(--mh-line-soft)}
+#astra-main-home .mh-event-faces img+img{margin-left:-1px}
+#astra-main-home .mh-event-text{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+#astra-main-home .mh-event-title{font-size:1.42rem;letter-spacing:.16em;white-space:normal}
+#astra-main-home .mh-event-sub{font-size:.82rem;white-space:normal;line-height:1.55}
+@media (max-width:560px){
+  #astra-main-home .mh-event-body{gap:.8rem;padding:.75rem 3rem .85rem .9rem}
+  #astra-main-home .mh-event-faces img{width:2.05rem;height:2.9rem}
+  #astra-main-home .mh-event-title{font-size:1.14rem}
+  #astra-main-home .mh-event-sub{font-size:.76rem}
+}
+@media (min-width:761px){
+  #astra-main-home .mh-event-faces img{width:3.8rem;height:4.4rem}
+  #astra-main-home .mh-event-title{font-size:1.7rem}
+}
+#astra-main-home .mh-entry .mh-ic{align-self:flex-start}
+#astra-main-home .mh-entry b{align-self:flex-start}
+#astra-main-home .mh-entry [data-mh-sub]{align-self:flex-start}
+@media (min-width:761px){
+  #astra-main-home .mh-hero img{object-position:50% 0%}
+}
+</style>
 </body>
 </html>
