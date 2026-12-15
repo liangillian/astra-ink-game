@@ -14033,13 +14033,42 @@ div[role="dialog"][aria-label="演唱會開場序章：主人公視角"] .dlg-sc
      直接讓它消失，主頁才按得下去。看得見的彈窗不動。 */
   function sweep(){
     try{
+      /* 空白星軌自癒：沒有取名／開場彈窗時，畫面不該被藏住。
+         astra-onboarding 會同時藏主頁、主畫面、頂欄與底部導覽，
+         只剩星軌底圖；mh-open 殘留也會藏主畫面。殘留就清掉，
+         玩家點任何入口都不會變成一片空白星軌。 */
+      var onboardingDialog=document.querySelector(
+        '[role="dialog"][aria-label="先告訴他們，你的名字"],'+
+        '[role="dialog"][aria-label="演唱會開場序章：主人公視角"]');
+      if(!onboardingDialog)
+        document.body.classList.remove("astra-onboarding");
+      var homeEl=document.getElementById("astra-main-home");
+      if(!homeEl||!homeEl.classList.contains("open"))
+        document.body.classList.remove("mh-open");
+      /* 主畫面真的空了（舊存檔讓某頁渲染失敗等）也不要停在
+         空白星軌：連續兩次檢查都空、又沒有任何彈窗／浮層開著，
+         就回到主頁，玩家至少能繼續點其他入口。 */
+      var overlayOpen=document.querySelector(
+        "#astra-chat.open,#astra-mailbox.open,#astra-settings.open,"+
+        ".ly-sheet-wrap.open,.mh-picker.open,#astra-login-splash");
+      var mainEl=document.querySelector("main");
+      var blank=!onboardingDialog&&!overlayOpen&&
+        (!homeEl||!homeEl.classList.contains("open"))&&
+        (!mainEl||!(mainEl.innerText||"").trim());
+      if(blank){
+        sweep.blankCount=(sweep.blankCount||0)+1;
+        if(sweep.blankCount>=2&&window.__astraShowMainHome){
+          sweep.blankCount=0;
+          window.__astraShowMainHome(true);
+        }
+      }else sweep.blankCount=0;
       ["astra-settings","astra-mailbox","astra-chat"].forEach(function(id){
         var el=document.getElementById(id);
         if(!el)return;
-      });
         /* 關閉時不擋點擊；重新打開時一定要把點擊還回來，
            不然浮層看得見卻按了沒反應，底下的主頁也被誤觸 */
         el.style.pointerEvents=el.classList.contains("open")?"":"none";
+      });
       document.querySelectorAll(".mh-picker,.ly-sheet-wrap")
         .forEach(function(el){
           el.style.pointerEvents=el.classList.contains("open")?"":"none";
@@ -14074,7 +14103,6 @@ div[role="dialog"][aria-label="演唱會開場序章：主人公視角"] .dlg-sc
   document.addEventListener("touchstart",sweep,{capture:true,passive:true});
 })();
 </script>
-</body>
 <style>
   /* ===== 成員頁 member-profile 四圖：完整顯示，不裁切、不疊舊文字 ===== */
   .pg-member-hero.pg-member-profile{background:#0b0914}
@@ -14123,4 +14151,5 @@ div[role="dialog"][aria-label="演唱會開場序章：主人公視角"] .dlg-sc
     border:1px solid;background:rgba(16,12,28,.82);
     box-shadow:0 4px 14px rgba(0,0,0,.4);letter-spacing:.04em}
 </style>
+</body>
 </html>
