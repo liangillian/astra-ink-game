@@ -9353,6 +9353,25 @@ body .ly-nav button[data-cat="main"],body.mh-open .ly-nav button[data-cat="main"
   #astra-settings .as-btn:active{background:#2a2044}
   #astra-settings .as-btn small{display:block;margin-top:.2rem;font-size:.78rem;font-weight:700;
     letter-spacing:0;color:#a49db5}
+  /* 刪除紀錄：設定最下面的紅色按鈕，點了先跳確認，不直接刪 */
+  #astra-settings .as-btn.as-danger{margin-top:1.4rem;color:#ffb3ba;
+    border-color:rgba(229,72,77,.8);background:rgba(122,18,32,.5)}
+  #astra-settings .as-btn.as-danger:active{background:rgba(150,24,40,.65)}
+  #astra-settings .as-btn.as-danger small{color:#e8a0a8}
+  #astra-settings .as-confirm{margin-top:.8rem;padding:.95rem;text-align:left;
+    border:1px solid rgba(229,72,77,.65);border-radius:.9rem;background:rgba(58,10,20,.72)}
+  #astra-settings .as-confirm[hidden]{display:none}
+  #astra-settings .as-confirm p{margin:0;color:#ffd9dc;font-size:.9rem;
+    font-weight:700;line-height:1.7}
+  #astra-settings .as-confirm-actions{display:flex;gap:.6rem;margin-top:.85rem}
+  #astra-settings .as-confirm-actions button{flex:1;padding:.75rem .6rem;cursor:pointer;
+    font:inherit;font-size:.95rem;font-weight:900;letter-spacing:.1em;border-radius:999px}
+  #astra-settings .as-confirm-yes{border:1px solid #e5484d;background:#d6455b;color:#fff}
+  #astra-settings .as-confirm-no{border:1px solid rgba(196,183,232,.45);
+    background:rgba(42,32,68,.92);color:#e9e2ff}
+  #astra-settings .as-confirm-actions button:disabled{opacity:.55;cursor:default}
+  #astra-settings .as-delete-status{margin-top:.6rem !important;color:#ffb3ba !important}
+  #astra-settings .as-delete-status:empty{display:none}
   #astra-settings .astra-account-save{margin-top:.9rem}
   /* 名字暱稱設定：放在帳號彈窗裡展開，不在主線下面 */
   .astra-name-slot{margin-top:.7rem;text-align:left}
@@ -9548,6 +9567,61 @@ function toggleNameSlot(slot,btn){
 }
 /* 設定彈窗：記事本、幫助中心、存檔、BUG 回報全放這裡，
    主線頁只留任務與劇情。齒輪點了直接開這個彈窗，不跳主線頁。 */
+/* 刪除紀錄：先走遊戲原本的重置，寫入一份全新存檔（雲端同步看到的
+   也會是新存檔，不會把舊進度同步回來），再清掉其他紀錄——聊天、
+   郵箱、開場進度、對話選擇、章節完成旗標、主頁背景等 astra- 開頭的
+   本機紀錄全清，只留帳號登入與音量／字體這類偏好。清完重新載入，
+   回到取名字、開場、第一章，像第一次進遊戲。 */
+function deleteAllRecords(root){
+  var status=root.querySelector(".as-delete-status");
+  var yes=root.querySelector('[data-as="delete-confirm"]');
+  var no=root.querySelector('[data-as="delete-cancel"]');
+  if(yes)yes.disabled=true;
+  if(no)no.disabled=true;
+  if(status)status.textContent="刪除中，馬上重新開始……";
+  function finish(resetOk){
+    try{
+      var keep={"astra-ink-share-save-v1":1,"astra-cloud-session-v1":1,
+        "astra-private-config-v1":1,"astra-bgm-enabled":1,"astra-bgm-muted":1,
+        "astra-bgm-volume":1,"astra-dialogue-prefs-v1":1};
+      if(!resetOk)delete keep[SAVE_KEY];
+      var keys=[];
+      for(var i=0;i<window.localStorage.length;i++){
+        var k=window.localStorage.key(i);
+        if(k&&(k.indexOf("astra-")===0||k.indexOf("choice-rewarded-")>=0)&&!keep[k])
+          keys.push(k);
+      }
+      keys.forEach(function(k){window.localStorage.removeItem(k);});
+      if(resetOk){
+        /* 新存檔蓋上現在的時間，同步時以這份最新的為準 */
+        var save=JSON.parse(window.localStorage.getItem(SAVE_KEY)||"null");
+        if(save&&typeof save==="object"){
+          save.lastSavedAt=new Date().toISOString();
+          window.localStorage.setItem(SAVE_KEY,JSON.stringify(save));
+        }
+      }
+    }catch(e){}
+    try{
+      /* 這次重載是故意的，別觸發穩定模式把開場擋掉 */
+      window.sessionStorage.removeItem("astra-reload-guard-v1");
+      window.sessionStorage.removeItem("astra-safe-session-v1");
+    }catch(e){}
+    window.location.reload();
+  }
+  var actions=window.__astraActions;
+  if(actions&&actions.resetGame){
+    try{
+      var p=actions.resetGame({});
+      if(p&&typeof p.then==="function"){
+        p.then(function(){finish(true);},function(){finish(false);});
+        return;
+      }
+      finish(true);
+      return;
+    }catch(e){finish(false);return;}
+  }
+  finish(false);
+}
 function openSettingsOverlay(){
   var root=document.getElementById("astra-settings");
   if(!root){
@@ -9581,6 +9655,15 @@ function openSettingsOverlay(){
       '<small>看星墨餘額與逐筆紀錄</small></button>'+
       '<button type="button" class="as-btn" data-as="bgm">背景音'+
       '<small>開關背景音、換歌與歌單</small></button>'+
+      '<button type="button" class="as-btn as-danger" data-as="delete" aria-expanded="false">刪除紀錄'+
+      '<small>清掉存檔與所有紀錄，從頭開始</small></button>'+
+      '<div class="as-confirm" hidden role="alertdialog" aria-label="確認刪除紀錄">'+
+      '<p>確定要刪除紀錄嗎？名字、主線進度、羈絆、卡片、星墨、聊天與郵箱紀錄都會清掉，'+
+      '回到第 1 天從頭開始，刪掉就回不來了。帳號登入會保留。</p>'+
+      '<div class="as-confirm-actions">'+
+      '<button type="button" class="as-confirm-yes" data-as="delete-confirm">確定刪除</button>'+
+      '<button type="button" class="as-confirm-no" data-as="delete-cancel">取消</button>'+
+      '</div><p class="as-delete-status" aria-live="polite"></p></div>'+
       '</div>';
     document.body.appendChild(root);
     root.addEventListener("click",function(e){
@@ -9613,6 +9696,31 @@ function openSettingsOverlay(){
           try{document.execCommand("copy");done();}
           catch(err){status.textContent="回報內容已放進框裡，長按全選複製。";}
         }
+        return;
+      }
+      if(kind==="delete"){
+        var confirmBox=root.querySelector(".as-confirm");
+        confirmBox.hidden=!confirmBox.hidden;
+        btn.setAttribute("aria-expanded",confirmBox.hidden?"false":"true");
+        if(!confirmBox.hidden){
+          window.setTimeout(function(){
+            confirmBox.scrollIntoView({block:"nearest",behavior:"smooth"});
+          },60);
+        }
+        return;
+      }
+      if(kind==="delete-cancel"){
+        var box=root.querySelector(".as-confirm");
+        box.hidden=true;
+        var delBtn=root.querySelector('[data-as="delete"]');
+        if(delBtn){
+          delBtn.setAttribute("aria-expanded","false");
+          delBtn.scrollIntoView({block:"nearest",behavior:"smooth"});
+        }
+        return;
+      }
+      if(kind==="delete-confirm"){
+        deleteAllRecords(root);
         return;
       }
       if(kind==="name"){
