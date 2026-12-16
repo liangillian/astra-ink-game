@@ -207,7 +207,6 @@
       @media (prefers-reduced-motion: reduce) { .gacha-orb, .gacha-ring, .gacha-rays, .gacha-star, .gacha-flip { animation: none; } }
 
     </style>
-    <link rel="preload" as="image" href=__astraImg["4d5f6537bcb2"] fetchpriority="high">
   <script>
 /* FIRST ORBIT 遷移快照 v2：在遊戲讀存檔前，只讀主存檔、只寫自己的鍵。
    記錄舊版已解鎖歌曲與舊章節進度，新條件再嚴也不收回、不重置；
@@ -8558,10 +8557,10 @@ function build(){
         '<span class="mh-wordmark-sub">OFFICIAL FAN CLUB</span></div>'+
         '<div class="mh-top-actions">'+
           '<button type="button" class="mh-capsule mh-capsule-ink" data-mh="shop-ink" aria-label="星墨，點開商城星墨分頁">'+
-            '<img class="cur-ic" src=__astraImg["1b710a423fde"] alt="">'+
+            '<img class="cur-ic" src="\'+__astraImg["1b710a423fde"]+\'" alt="">'+
             '<strong data-mh-ink></strong><span class="mh-plus" aria-hidden="true">+</span></button>'+
           '<button type="button" class="mh-capsule mh-capsule-coin" data-mh="shop" aria-label="星幣，點開商城星幣分頁">'+
-            '<img class="cur-ic" src=__astraImg["fb874abeecf7"] alt="">'+
+            '<img class="cur-ic" src="\'+__astraImg["fb874abeecf7"]+\'" alt="">'+
             '<strong data-mh-coin></strong><span class="mh-plus" aria-hidden="true">+</span></button>'+
           '<button type="button" class="mh-icon-btn" data-mh="mailbox" aria-label="通知與郵箱">'+icon("mail")+
             '<span class="mh-dot-badge" data-mh-bell-badge hidden></span></button>'+
@@ -9911,7 +9910,7 @@ function renderRead(){
 function render(){
   build();
   root.querySelector("[data-mb-balance]").innerHTML=
-    '<img class="cur-ic" src=__astraImg["1b710a423fde"] alt="">星墨 '+fmtNum(balance());
+    '<img class="cur-ic" src="\'+__astraImg["1b710a423fde"]+\'" alt="">星墨 '+fmtNum(balance());
   var body=root.querySelector("[data-mb-body]");
   body.innerHTML=view==="compose"?renderCompose():(view==="read"?renderRead():renderList());
   if(view==="compose")updateGainNote();
@@ -10118,7 +10117,7 @@ function openMailbox(){
     });
     if(arrived&&(view==="list"||view==="read"))render();
     var bal=root.querySelector("[data-mb-balance]");
-    if(bal){var balHtml='<img class="cur-ic" src=__astraImg["1b710a423fde"] alt="">星墨 '+fmtNum(balance());
+    if(bal){var balHtml='<img class="cur-ic" src="\'+__astraImg["1b710a423fde"]+\'" alt="">星墨 '+fmtNum(balance());
       if(bal.innerHTML!==balHtml)bal.innerHTML=balHtml;}
   },2000);
 }
@@ -10430,7 +10429,7 @@ window.addEventListener("storage",poll);
   }
   el.innerHTML=
     '<div class="als-stage">'+
-    '<img class="als-title" src=__astraImg["4d5f6537bcb2"] alt="" fetchpriority="high">'+
+    '<img class="als-title" src="\'+__astraImg["4d5f6537bcb2"]+\'" alt="" fetchpriority="high">'+
     '<div class="als-orbit-anim" aria-hidden="true"><svg viewBox="0 0 200 200">'+
     '<g class="als-rot-rev"><circle cx="100" cy="100" r="74" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="2 7" opacity=".55"/>'+
     '<circle cx="100" cy="26" r="2.6" fill="#e9e2ff"/></g>'+
@@ -12070,7 +12069,7 @@ function mgShopBar(){
   if(!bar){
     bar=document.createElement("div");
     bar.className="mg-coinbar";
-    bar.innerHTML='<span class="mg-coin"><img class="cur-ic" src=__astraImg["fb874abeecf7"] alt="">星幣 <b></b></span>'+
+    bar.innerHTML='<span class="mg-coin"><img class="cur-ic" src="\'+__astraImg["fb874abeecf7"]+\'" alt="">星幣 <b></b></span>'+
       '<p>小遊戲完成得越快，星幣越多。星幣在商城買東西送禮，星墨留著抽卡。</p>'+
       '<button type="button">商城</button>';
     bar.querySelector("button").addEventListener("click",function(){mgOpenShop("coin");});
@@ -12268,11 +12267,11 @@ function mgOpenShop(currency){
     '<h2 class="mg-shop-title">買東西，送給他們</h2></div>'+
     '<button type="button" class="mg-shop-close">關閉</button></div>'+
     '<p class="mg-shop-bal">'+
-    '<span class="mg-bal-row mg-bal-ink-row"><img class="cur-ic" src=__astraImg["1b710a423fde"] alt="">星墨 <b class="mg-bal-ink"></b></span>'+
-    '<span class="mg-bal-row mg-bal-coin-row"><img class="cur-ic" src=__astraImg["fb874abeecf7"] alt="">星幣 <b class="mg-bal"></b></span></p>'+
+    '<span class="mg-bal-row mg-bal-ink-row"><img class="cur-ic" src="\'+__astraImg["1b710a423fde"]+\'" alt="">星墨 <b class="mg-bal-ink"></b></span>'+
+    '<span class="mg-bal-row mg-bal-coin-row"><img class="cur-ic" src="\'+__astraImg["fb874abeecf7"]+\'" alt="">星幣 <b class="mg-bal"></b></span></p>'+
     '<div class="mg-shop-tabs" role="tablist" aria-label="商城分頁">'+
-    '<button type="button" role="tab" data-shop-tab="ink" aria-selected="false"><img class="cur-ic" src=__astraImg["1b710a423fde"] alt="">星墨商城</button>'+
-    '<button type="button" role="tab" data-shop-tab="coin" aria-selected="true"><img class="cur-ic" src=__astraImg["fb874abeecf7"] alt="">星幣商城</button></div>'+
+    '<button type="button" role="tab" data-shop-tab="ink" aria-selected="false"><img class="cur-ic" src="\'+__astraImg["1b710a423fde"]+\'" alt="">星墨商城</button>'+
+    '<button type="button" role="tab" data-shop-tab="coin" aria-selected="true"><img class="cur-ic" src="\'+__astraImg["fb874abeecf7"]+\'" alt="">星幣商城</button></div>'+
     '<div data-shop-page="ink" hidden>'+
     '<p class="mg-shop-note">這裡用星墨買補給與收藏，每天能買的次數比星幣多。禮物在星幣商城，用星幣送。</p>'+
     subTabs("ink")+'</div>'+
@@ -12460,7 +12459,7 @@ function mgInteractGate(){
     gate.innerHTML=
       '<button type="button" class="mg-gate-card" data-gate="map" '+
       'aria-label="地圖，練習室・錄音室・舞台後台・會議室・舞台・宿舍・餐廳，去找他們">'+
-      '<img class="mg-gate-scene" src=__astraImg["d1c5fe3ea01e"] alt="">'+
+      '<img class="mg-gate-scene" src="\'+__astraImg["d1c5fe3ea01e"]+\'" alt="">'+
       '<span class="mgx-hub-en">MAP</span><span class="mgx-hub-zh">想去哪裡</span></button>'+
       '<button type="button" class="mg-gate-card" data-gate="games" '+
       'aria-label="小遊戲，卡牌連連看・拼圖・翻牌・節拍・跑酷・收集應援物">'+
