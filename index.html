@@ -23015,5 +23015,400 @@ window.__astraExploreMusicFix={ensureExplore:ensureExplore,ensureHome:ensureHome
    return[(a.src||"").split("/").pop(),a.paused,Math.round(a.currentTime*10)/10,a.volume]} )}}};
 })();
 </script>
+<style id="astra-rwd-fix-20261217-css">
+/* ===== 2026-12-17 修復層：探索/音樂/版面（只改程式與版面，不動劇情文字） ===== */
+/* 隱形浮層不可擋點擊：沒打開的聊天/設定/郵箱/選單一律不吃點擊 */
+#astra-chat:not(.open),#astra-settings:not(.open),#astra-mailbox:not(.open),
+.ly-sheet-wrap:not(.open),.mh-picker:not(.open),#astra-song-fade{
+  pointer-events:none!important}
+#astra-staff-guide .sg-hole{pointer-events:none!important}
+/* 地圖場景頁：探索入口卡必須真的收起來，不與場景列表疊在一起
+   （上一層 .mg-gate{display:grid!important} 蓋掉了地圖模式的隱藏） */
+.free-raise:has(>.mg-gate-back)>.mg-gate{display:none!important}
+body.astra-map-open .mg-gate{display:none!important}
+/* 探索兩張大卡：橫幅圖完整露出，不再黑底一小條；標籤不與圖上文字重疊 */
+.mg-gate{grid-template-columns:1fr!important}
+.mg-gate-card{aspect-ratio:auto!important;min-height:0!important}
+.mg-gate-card img.mg-gate-banner{position:static!important;display:block;width:100%;
+  height:auto!important;object-fit:contain!important;opacity:1!important}
+.mg-gate-card .astra-gate-label{display:none!important}
+.mg-gate-card::after{display:none!important}
+.mg-gate>.mgx-hub{grid-column:1/-1}
+/* 星軌紀行卡：logo 圖本身有字，英文標籤不疊上去 */
+.mgx-hub-card[data-mgx-hub-btn="atlas"] .mgx-hub-en{display:none!important}
+.mgx-hub-card[data-mgx-hub-btn="atlas"] img{object-fit:contain!important;
+  object-position:50% 8%!important;height:58%!important;opacity:.95!important}
+/* 主頁「想去哪裡」格：背景圖要看得見，遮罩只壓左下文字區 */
+#astra-main-home .mh-entry[data-mh="map"] .mh-card-img{object-position:50% 38%}
+#astra-main-home .mh-rename-map{background:
+  linear-gradient(90deg,rgba(8,7,14,.82) 0%,rgba(8,7,14,.55) 46%,rgba(8,7,14,0) 78%),
+  linear-gradient(0deg,rgba(8,7,14,.55),rgba(8,7,14,0) 55%)!important}
+/* 底部導覽：最右 COLLECT 不被右緣切到 */
+.ly-nav{padding-inline:.3rem;box-sizing:border-box}
+.ly-nav button{min-width:0!important;padding-inline:0!important}
+.ly-nav .ly-en{letter-spacing:.14em!important;text-indent:.14em!important;
+  font-size:7px!important;white-space:nowrap}
+/* 音樂歌單列：歌名按鈕不要紫色藥丸底蓋住副標 */
+.pg-music section[aria-label="我的歌單"] li>button{
+  background:none!important;box-shadow:none!important;border:0!important;
+  border-radius:0!important;padding:.15rem 0!important}
+.pg-music section[aria-label="我的歌單"] li>button span{position:relative;z-index:1}
+/* 主頁音樂鍵：圖示看得見 */
+#astra-home-music button{color:#fff!important;font-size:1rem!important;
+  display:grid;place-items:center}
+/* ===== 版面：手機版（寬螢幕也維持置中手機寬） ===== */
+html[data-astra-layout="phone"] main,
+html[data-astra-layout="phone"] header,
+html[data-astra-layout="phone"] nav[aria-label="主要分頁"]{
+  max-width:30rem!important;margin-inline:auto!important;width:100%}
+html[data-astra-layout="phone"] #astra-main-home .mh-wrap{max-width:30rem!important}
+/* ===== 版面：電腦版（寬版面展開，手機上選也不溢出） ===== */
+html[data-astra-layout="desktop"] #astra-main-home .mh-wrap{
+  max-width:min(74rem,97vw)!important}
+html[data-astra-layout="desktop"] main,
+html[data-astra-layout="desktop"] header,
+html[data-astra-layout="desktop"] nav[aria-label="主要分頁"]{
+  max-width:min(74rem,100vw)!important;margin-inline:auto!important;width:100%}
+html[data-astra-layout="desktop"] .free-raise{max-width:min(74rem,100vw)!important}
+html[data-astra-layout="desktop"] .mh-six{
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html[data-astra-layout="desktop"] .mh-six .mh-entry{aspect-ratio:auto!important;
+  min-height:4.6rem}
+html[data-astra-layout="desktop"] .mh-hero img{max-height:46dvh;object-fit:cover;
+  object-position:50% 30%}
+html[data-astra-layout="desktop"] .mg-gate{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html[data-astra-layout="desktop"] .mgx-hub-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html[data-astra-layout="desktop"] .free-scenes,
+html[data-astra-layout="desktop"] .free-raise [role="tablist"]{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html[data-astra-layout="desktop"] .mh-hero{max-width:58rem;margin-inline:auto}
+html[data-astra-layout="desktop"] .mh-hero img{width:100%!important;height:23rem!important;object-fit:cover!important;object-position:50% 32%!important}
+html[data-astra-layout="desktop"] .mh-mainstory{max-height:13rem}
+html[data-astra-layout="desktop"] .mh-rename-map b{font-size:1.05rem!important}
+html[data-astra-layout="desktop"] .mh-rename-map small{font-size:.66rem!important;
+  white-space:normal!important}
+html[data-astra-layout="desktop"] .mh-rename-map .mh-rn-en{font-size:.55rem!important}
+@media (min-width:900px){
+  html[data-astra-layout="desktop"] .mh-six .mh-entry{aspect-ratio:270/185!important;
+    min-height:0}
+}
+@media (max-width:700px){
+  html[data-astra-layout="desktop"] .mgx-hub-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html[data-astra-layout="desktop"] .mh-six .mh-entry{min-height:3.9rem}
+  html[data-astra-layout="desktop"] .ly-nav .ly-en{font-size:6.5px!important}
+}
+/* 設定裡的版面選項 */
+#astra-layout-setting{margin:.8rem 0;padding:.8rem;border-radius:1rem;
+  border:1px solid rgba(196,167,255,.4);background:rgba(24,17,48,.72)}
+#astra-layout-setting h4{margin:0 0 .3rem;font-size:.95rem;color:#f2eefc}
+#astra-layout-setting p{margin:0 0 .6rem;font-size:.78rem;line-height:1.6;color:#b9b2d4}
+#astra-layout-setting .als-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+#astra-layout-setting button{padding:.55rem .2rem;border-radius:.7rem;cursor:pointer;
+  border:1px solid rgba(196,167,255,.45);background:rgba(38,28,74,.85);
+  color:#e9e4fb;font:inherit;font-weight:800;font-size:.85rem}
+#astra-layout-setting button[aria-pressed="true"]{
+  background:linear-gradient(150deg,#e8d9ff,#b18cff);color:#241a44}
+</style>
+<script id="astra-rwd-fix-20261217">
+(function(){"use strict";
+/* ===== 2026-12-17 修復層 v3 =====
+   1) 探索首次進入確定性守衛＋回主頁六宮格不失效
+   2) 音樂：玩家按播放/選歌的意圖優先，暫停仍被尊重不自動重播
+   3) 版面切換：自動/手機版/電腦版，記在 localStorage，不進存檔
+   只改程式與版面，不動劇情文字與存檔內容。 */
+var LS_LAYOUT="astra-layout-mode-v1";
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function visible(el){if(!el)return false;var cs=getComputedStyle(el);
+  return cs.display!=="none"&&cs.visibility!=="hidden"&&el.getClientRects().length>0}
+function homeEl(){return document.getElementById("astra-main-home")}
+function homeOpen(){var h=homeEl();return !!(h&&h.classList.contains("open"))}
+
+/* ---------- 版面切換 ---------- */
+function layoutMode(){var m=lsGet(LS_LAYOUT);
+  return (m==="phone"||m==="desktop"||m==="auto")?m:"auto"}
+function applyLayout(){
+  var mode=layoutMode();
+  var effective=mode==="auto"?(window.innerWidth>=900?"desktop":"phone"):mode;
+  document.documentElement.setAttribute("data-astra-layout",effective);
+  document.documentElement.setAttribute("data-astra-layout-mode",mode);
+  var box=document.getElementById("astra-layout-setting");
+  if(box){box.querySelectorAll("button[data-layout]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-layout")===mode?"true":"false");});}
+}
+function setLayout(mode){lsSet(LS_LAYOUT,mode);applyLayout();}
+window.__astraSetLayout=setLayout;
+window.addEventListener("resize",applyLayout);
+applyLayout();
+function injectLayoutSetting(){
+  var settings=document.getElementById("astra-settings");
+  if(!settings||document.getElementById("astra-layout-setting"))return;
+  var card=settings.querySelector(".as-card")||settings;
+  var box=document.createElement("section");
+  box.id="astra-layout-setting";
+  box.setAttribute("aria-label","版面設定");
+  box.innerHTML="<h4>版面</h4><p>自動會依螢幕寬度切換；手機版維持置中窄版，"+
+    "電腦版在寬螢幕展開。選擇會記在這台裝置。</p>"+
+    '<div class="als-row">'+
+    '<button type="button" data-layout="auto">自動</button>'+
+    '<button type="button" data-layout="phone">手機版</button>'+
+    '<button type="button" data-layout="desktop">電腦版</button></div>';
+  box.querySelectorAll("button[data-layout]").forEach(function(b){
+    b.addEventListener("click",function(){setLayout(b.getAttribute("data-layout"));});});
+  /* 放在刪除紀錄之前，找不到就放卡片最後 */
+  var del=null;
+  card.querySelectorAll("button").forEach(function(b){
+    if(!del&&/刪除紀錄/.test(b.textContent||""))del=b;});
+  if(del&&del.parentElement)del.parentElement.insertBefore(box,del);
+  else card.appendChild(box);
+  applyLayout();
+}
+
+/* ---------- 探索 / 主頁確定性守衛 ---------- */
+var intent=null,intentUntil=0;
+function setIntent(name,ms){intent=name;intentUntil=Date.now()+(ms||6000);}
+function clearBlockers(){
+  var fade=document.getElementById("astra-song-fade");if(fade)fade.remove();
+  document.querySelectorAll(".ly-sheet-wrap.open,.mh-picker.open").forEach(function(el){
+    el.classList.remove("open");});
+  ["astra-chat","astra-mailbox","astra-settings"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el&&!el.classList.contains("open"))el.style.pointerEvents="none";});
+}
+function hideHome(){
+  var h=homeEl();if(h)h.classList.remove("open");
+  document.body.classList.remove("mh-open","astra-onboarding");
+}
+function exploreReady(){
+  var gate=document.querySelector(".mg-gate");
+  if(gate&&visible(gate))return true;
+  var back=document.querySelector(".mg-gate-back");
+  if(back&&visible(back))return true;
+  return false;
+}
+function ensureExploreV3(){
+  if(intent!=="explore"||Date.now()>intentUntil)return;
+  clearBlockers();hideHome();
+  if(exploreReady()){fixGateCards();return;}
+  if(!document.querySelector(".free-raise")&&window.__astraGoTab)
+    window.__astraGoTab("stage");
+  if(document.querySelector(".free-raise")&&
+     !document.querySelector(".mg-gate")&&
+     !document.querySelector(".free-back")&&window.__astraShowExplore)
+    window.__astraShowExplore();
+  fixGateCards();
+}
+function ensureHomeV3(){
+  if(intent!=="home"||Date.now()>intentUntil)return;
+  clearBlockers();
+  if(window.__astraShowMainHome)window.__astraShowMainHome(true);
+  var h=homeEl();
+  if(h){h.classList.add("open");h.style.pointerEvents="auto";}
+  document.body.classList.add("mh-open");
+  document.body.classList.remove("astra-onboarding");
+  syncHomeMusicIcon();
+}
+function fixGateCards(){
+  document.querySelectorAll(".mg-gate-card img.mg-gate-banner").forEach(function(img){
+    img.onerror=function(){img.style.display="none";};});
+  var back=document.querySelector(".mg-gate-back");
+  document.body.classList.toggle("astra-map-open",!!(back&&visible(back)));
+  /* 主頁想去哪裡格換成舞台照，背景看得見、不疊舊字 */
+  var mapImg=document.querySelector('#astra-main-home [data-mh="map"] .mh-card-img');
+  if(mapImg&&mapImg.getAttribute("src")!=="assets/group/stage-four.jpg")
+    mapImg.setAttribute("src","assets/group/stage-four.jpg");
+}
+var TABV={music:"music",gacha:"gacha",missions:"missions",collect:"group",
+  map:"stage",story:"chapters"};
+document.addEventListener("click",function(e){
+  if(!e.target||!e.target.closest)return;
+  var mh=e.target.closest("#astra-main-home [data-mh]");
+  var nav=e.target.closest('.ly-nav button[data-cat]');
+  if(mh){
+    var id=mh.getAttribute("data-mh");
+    if(id==="map"){setIntent("explore");
+      [0,150,450,1000,2000,3500,5200].forEach(function(ms){
+        setTimeout(ensureExploreV3,ms);});}
+    else if(TABV[id]||id==="chat"){intent=null;
+      /* 原路由若沒離開主頁，補切分頁，六宮格不許點了沒反應 */
+      setTimeout(function(){
+        if(!homeOpen())return;
+        if(document.querySelector(".ly-sheet-wrap.open,#astra-chat.open,"+
+          "#astra-settings.open,#astra-mailbox.open"))return;
+        if(id==="chat"){var c=document.querySelector('.ly-nav [data-cat="chat"]');
+          if(c)c.click();return;}
+        hideHome();clearBlockers();
+        if(window.__astraGoTab)window.__astraGoTab(TABV[id]);
+      },750);}
+    return;
+  }
+  if(nav){
+    var cat=nav.getAttribute("data-cat");
+    if(cat==="interact"){setIntent("explore");
+      [0,150,450,1000,2000,3500,5200].forEach(function(ms){
+        setTimeout(ensureExploreV3,ms);});}
+    else if(cat==="main"){setIntent("home",4000);
+      [0,200,600,1400].forEach(function(ms){setTimeout(ensureHomeV3,ms);});}
+    else intent=null;
+  }
+},true);
+/* 主頁在探索意圖期間被其他守衛蓋回來時，立刻收掉 */
+try{
+  var mo=new MutationObserver(function(){
+    if(intent==="explore"&&Date.now()<intentUntil&&homeOpen())hideHome();
+    injectLayoutSetting();
+  });
+  mo.observe(document.body,{childList:true,subtree:true,
+    attributes:true,attributeFilter:["class"]});
+}catch(e){}
+
+/* ---------- 音樂：意圖優先，暫停被尊重 ---------- */
+var userPaused={},allowPlayUntil=0,lastPlayEl=null,lastPlayAt=0;
+function srcKey(a){return (a&&a.src||"").split("/").pop()||"?"}
+var nativePlay=null;
+try{
+  var ifr=document.createElement("iframe");
+  ifr.style.display="none";ifr.setAttribute("aria-hidden","true");
+  document.body.appendChild(ifr);
+  nativePlay=ifr.contentWindow.HTMLMediaElement.prototype.play;
+}catch(e){}
+var wrappedPlay=HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play=function(){
+  var k=srcKey(this);
+  if(userPaused[k]&&Date.now()>allowPlayUntil){
+    return Promise.reject(new Error("user-paused"));}
+  lastPlayEl=this;lastPlayAt=Date.now();
+  if(this.preload==="none")this.preload="auto";
+  if(this.volume===0&&!this.muted)this.volume=0.5;
+  var self=this;
+  var p;
+  try{p=(nativePlay||wrappedPlay).apply(this,arguments);}
+  catch(err){p=Promise.reject(err);}
+  if(p&&p.catch)p.catch(function(err){
+    /* 載入還沒好就被拒：等能播時、意圖還在、沒被玩家暫停，才補播一次 */
+    if(Date.now()<allowPlayUntil&&!userPaused[srcKey(self)]){
+      var retry=function(){
+        self.removeEventListener("canplay",retry);
+        if(Date.now()<allowPlayUntil&&!userPaused[srcKey(self)]&&self.paused){
+          try{var q=(nativePlay||wrappedPlay).apply(self,[]);
+            if(q&&q.catch)q.catch(function(){});}catch(e2){}}};
+      self.addEventListener("canplay",retry);
+      if(self.readyState<2){try{self.load();}catch(e3){}}
+    }
+  });
+  return p;
+};
+var SONG_FILES=[
+  [/Ink the Stars/i,"ink-the-stars.mp3"],[/Velvet Eclipse/i,"velvet-eclipse.mp3"],
+  [/Lunar Code/i,"lunar-code.mp3"],[/Shine Brighter/i,"shine-brighter.mp3"],
+  [/Silent Crown/i,"silent-crown.mp3"],[/Orbit Line/i,"orbit-line.mp3"],
+  [/ECLIPSE/i,"eclipse.mp3"],[/OVERHEAT/i,"overheat.mp3"],
+  [/PERFECT PLAN/i,"perfect-plan.mp3"],[/UNSPOKEN/i,"unspoken.mp3"],
+  [/星夜輕音樂 ?2|bgm2/i,"bgm-starry-night-2.mp3"],
+  [/星夜輕音樂|bgm/i,"bgm-starry-night.mp3"]];
+function audioByFile(file){
+  var as=document.querySelectorAll("audio");
+  for(var i=0;i<as.length;i++)
+    if((as[i].src||"").indexOf(file)>=0)return as[i];
+  return null;
+}
+document.addEventListener("click",function(e){
+  if(!e.target||!e.target.closest)return;
+  var btn=e.target.closest("button");
+  if(!btn)return;
+  var label=(btn.getAttribute("aria-label")||"")+" "+(btn.textContent||"");
+  var isHomeMusic=!!e.target.closest("#astra-home-music button");
+  if(/暫停|pause/i.test(label)||/❚❚|⏸/.test(label)){
+    document.querySelectorAll("audio").forEach(function(a){
+      if(!a.paused)userPaused[srcKey(a)]=true;});
+    if(isHomeMusic)userPaused["bgm-starry-night.mp3"]=true;
+    allowPlayUntil=0;
+    return;
+  }
+  var playish=/播放|play|▶|連續播放/i.test(label)||
+    !!e.target.closest(".pg-music")||
+    SONG_FILES.some(function(pair){return pair[0].test(label);});
+  if(playish&&!/加入歌單|收藏|歌單$|清空|上一首|下一首|隨機|循環|禁音/.test(label)){
+    userPaused={};allowPlayUntil=Date.now()+8000;
+    /* 背景音選歌/歌單選歌：等原程式切好，再確認真的有在播 */
+    var file=null;
+    SONG_FILES.forEach(function(pair){if(!file&&pair[0].test(label))file=pair[1];});
+    if(file&&!/加入/.test(label)){
+      [900,2200].forEach(function(ms){setTimeout(function(){
+        if(Date.now()>allowPlayUntil)return;
+        var a=audioByFile(file);
+        if(a&&a.paused&&!userPaused[file]){
+          a.preload="auto";if(a.volume===0&&!a.muted)a.volume=0.5;
+          var p=a.play();if(p&&p.catch)p.catch(function(){});}
+      },ms);});
+    }
+  }
+},true);
+
+/* 圖片路徑兩種放法都通：group/ 找不到就試 assets/ 本層與 scene-bg- 名 */
+document.addEventListener("error",function(e){
+  var img=e.target;
+  if(!img||img.tagName!=="IMG"||img.dataset.astraFallback)return;
+  var src=img.getAttribute("src")||"";
+  var alt=null;
+  if(src.indexOf("assets/group/scene-")>=0)
+    alt=src.replace("assets/group/scene-","assets/scene-bg-")
+           .replace("scene-bg-bg-","scene-bg-").replace("-alt.jpg",".jpg");
+  else if(src.indexOf("assets/group/ui-")>=0)
+    alt=src.replace("assets/group/","assets/");
+  else if(src.indexOf("assets/group/")>=0)
+    alt=src.replace("assets/group/","assets/");
+  if(alt&&alt!==src){img.dataset.astraFallback="1";img.src=alt;}
+  else{img.dataset.astraFallback="1";img.style.opacity="0";}
+},true);
+/* 主頁音樂鍵自己接管（window capture 先於舊守衛）：按暫停就是暫停 */
+window.addEventListener("click",function(e){
+  if(!e.target||!e.target.closest)return;
+  var btn=e.target.closest("#astra-home-music button");
+  if(!btn)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  var bgm=audioByFile("bgm-starry-night.mp3")||audioByFile("bgm-starry-night");
+  if(!bgm)return;
+  if(bgm.paused){
+    delete userPaused[srcKey(bgm)];allowPlayUntil=Date.now()+4000;
+    bgm.muted=false;if(bgm.volume<0.05)bgm.volume=0.176;
+    var p=bgm.play();if(p&&p.catch)p.catch(function(){});
+    btn.textContent="❚❚";
+  }else{
+    userPaused[srcKey(bgm)]=true;allowPlayUntil=0;bgm.pause();
+    btn.textContent="▶";
+  }
+},true);
+function syncHomeMusicIcon(){
+  var btn=document.querySelector("#astra-home-music button");
+  if(!btn)return;
+  var bgm=audioByFile("bgm-starry-night.mp3");
+  var icon=(bgm&&!bgm.paused)?"❚❚":"▶";
+  if(btn.textContent!==icon)btn.textContent=icon;
+}
+window.setInterval(function(){
+  syncHomeMusicIcon();fixGateCards();injectLayoutSetting();
+  /* 播放器顯示播放中、實際全停、且玩家剛按過播放：補播意圖中的那首 */
+  if(Date.now()<allowPlayUntil&&lastPlayEl&&lastPlayEl.paused&&
+     !userPaused[srcKey(lastPlayEl)]&&Date.now()-lastPlayAt>1500){
+    var anyPlaying=false;
+    document.querySelectorAll("audio").forEach(function(a){
+      if(!a.paused)anyPlaying=true;});
+    if(!anyPlaying){
+      var p=lastPlayEl.play();if(p&&p.catch)p.catch(function(){});}}
+},1000);
+window.__astraRwdFix={setLayout:setLayout,layoutMode:layoutMode,
+  state:function(){return{layout:document.documentElement.getAttribute("data-astra-layout"),
+    mode:layoutMode(),home:homeOpen(),explore:exploreReady(),
+    userPaused:Object.keys(userPaused),
+    audios:Array.prototype.map.call(document.querySelectorAll("audio"),function(a){
+      return[(a.src||"").split("/").pop(),a.paused,
+        Math.round(a.currentTime*10)/10,
+        a.duration?Math.round(a.duration):null]}).filter(function(x){return x[0]})}}};
+})();
+</script>
 </body>
 </html>
